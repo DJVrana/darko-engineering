@@ -1,0 +1,144 @@
+---
+// One route generates every page in every language from i18n/config.ts.
+// To add a page: add it to `pages` in config.ts, add a view in src/views, map it below.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Home from '../views/Home.astro';
+import Services from '../views/Services.astro';
+import Projects from '../views/Projects.astro';
+import Training from '../views/Training.astro';
+import Blog from '../views/Blog.astro';
+import About from '../views/About.astro';
+import Contact from '../views/Contact.astro';
+import Legal from '../views/Legal.astro';
+import ProjectDetail from '../views/ProjectDetail.astro';
+import { getProjects, slugOf, type Project } from '../data/projects';
+import ArticleView from '../views/ArticleView.astro';
+import { getArticles, articleSlug, type Article } from '../data/blog';
+import { getImage } from 'astro:assets';
+import { team } from '../data/team';
+import { business } from '../data/business';
+import { getCollection } from 'astro:content';
+import { languages, defaultLang, pages, type Lang, type PageKey } from '../i18n/config';
+import { t, href, projectHref, projectPath, itemHref, itemPath, routePath, BASE } from '../i18n/utils';
+
+export async function getStaticPaths() {
+  const pagePaths = languages.flatMap((lang) =>
+    (Object.keys(pages) as PageKey[]).map((page) => {
+      const parts = [lang === defaultLang ? '' : lang, pages[page][lang]].filter(Boolean);
+      return { params: { path: parts.length ? parts.join('/') : undefined }, props: { lang, page } };
+    })
+  );
+  // One page per project and per language the project has text for.
+  const projects = await getProjects();
+  const projectPaths = projects.flatMap((project) =>
+    languages.filter((lang) => project.data.text[lang]).map((lang) => {
+      const parts = [lang === defaultLang ? '' : lang, pages.projects[lang], slugOf(project)].filter(Boolean);
+      return { params: { path: parts.join('/') }, props: { lang, page: 'projects' as PageKey, project } };
+    })
+  );
+  // One page per article and per language the article has a Markdown file for.
+  const articles = await getArticles();
+  const articlePaths = articles.flatMap((article) =>
+    languages.filter((lang) => article.texts[lang]).map((lang) => {
+      const parts = [lang === defaultLang ? '' : lang, pages.blog[lang], articleSlug(article, lang)].filter(Boolean);
+      // Related: same category first, then newest; only articles that exist in this language.
+      const pool = articles.filter((a) => a !== article && a.texts[lang] && a.meta.example === article.meta.example);
+      const related = [...pool.filter((a) => a.meta.category === article.meta.category), ...pool.filter((a) => a.meta.category !== article.meta.category)].slice(0, 3);
+      return { params: { path: parts.join('/') }, props: { lang, page: 'blog' as PageKey, article, related } };
+    })
+  );
+  return [...pagePaths, ...projectPaths, ...articlePaths];
+}
+
+const views = { home: Home, services: Services, projects: Projects, training: Training, blog: Blog, about: About, contact: Contact, imprint: Legal, privacy: Legal };
+const { lang, page, project, article, related = [] } = Astro.props as { lang: Lang; page: PageKey; project?: Project; article?: Article; related?: Article[] };
+const View = views[page];
+// Main pages use the SEO title as written in i18n (seo.<page>.title); detail pages get " | Darko Engineering".
+let title: string | undefined;
+let seoTitle: string | undefined = t(lang, `seo.${page}.title`);
+
+// Project pages: language switch goes to the same project where a translation exists,
+// otherwise to the projects overview of that language.
+let alternates: Partial<Record<Lang, string>> | undefined;
+let switchLinks: Partial<Record<Lang, string>> | undefined;
+if (project) {
+  const slug = slugOf(project);
+  title = project.data.text[lang]!.title; seoTitle = undefined;
+  alternates = Object.fromEntries(languages.filter((l) => project.data.text[l]).map((l) => [l, projectPath(slug, l)]));
+  switchLinks = Object.fromEntries(languages.map((l) => [l, project.data.text[l] ? projectHref(slug, l, lang) : href('projects', l, lang)]));
+}
+let ogType: string | undefined;
+let ogImage: string | undefined;
+let jsonLd: object[] | undefined;
+const siteUrl = Astro.site;
+const absUrl = (p: string) => (siteUrl ? new URL(p, siteUrl).href : p);
+if (article) {
+  const txt = article.texts[lang]!;
+  title = txt.data.title; seoTitle = undefined;
+  alternates = Object.fromEntries(languages.filter((l) => article.texts[l]).map((l) => [l, itemPath('blog', articleSlug(article, l), l)]));
+  switchLinks = Object.fromEntries(languages.map((l) => [l, article.texts[l] ? itemHref('blog', articleSlug(article, l), l, lang) : href('blog', l, lang)]));
+  ogType = 'article';
+  if (article.meta.cover) ogImage = (await getImage({ src: article.meta.cover, width: 1200, format: 'jpg' })).src;
+  const url = absUrl(alternates[lang]!);
+  jsonLd = [
+    {
+      '@context': 'https://schema.org', '@type': 'TechArticle',
+      headline: txt.data.title, description: txt.data.description, inLanguage: lang,
+      datePublished: article.meta.published.toISOString().slice(0, 10),
+      dateModified: (article.meta.updated ?? article.meta.published).toISOString().slice(0, 10),
+      author: (() => {
+        const p = team.find((m) => m.id === article.meta.author);
+        return p ? { '@type': 'Person', name: `${p.firstName} ${p.lastName}`.trim() } : { '@type': 'Organization', name: 'Darko Engineering' };
+      })(),
+      publisher: { '@type': 'Organization', name: 'Darko Engineering' },
+      mainEntityOfPage: url, ...(ogImage ? { image: absUrl(ogImage) } : {}),
+      ...(txt.data.keywords.length ? { keywords: txt.data.keywords.join(', ') } : {}),
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t(lang, 'nav.home'), item: absUrl(routePathOf('home')) },
+        { '@type': 'ListItem', position: 2, name: t(lang, 'nav.blog'), item: absUrl(routePathOf('blog')) },
+        { '@type': 'ListItem', position: 3, name: txt.data.title, item: url },
+      ],
+    },
+  ];
+}
+function routePathOf(p: PageKey) { return routePath(p, lang); }
+const description = article ? article.texts[lang]!.data.description : project ? project.data.text[lang]!.summary : t(lang, `seo.${page}.desc`);
+
+// Projects and Blog overviews stay out of search results until something real is published there
+// (drafts and development examples never count, even in a SHOW_DRAFTS preview).
+const publishedProjects = (await getCollection('projects', ({ data }) => !data.draft && !data.example)).filter((p) => p.data.text[lang]).length;
+const publishedArticles = (await getArticles()).filter((a) => !a.meta.draft && !a.meta.example && a.texts[lang]).length;
+const noindex = !project && !article && ((page === 'projects' && publishedProjects === 0) || (page === 'blog' && publishedArticles === 0)
+  // legal pages stay out of search results until their final text has been reviewed
+  || (page === 'imprint' && !business.legal.imprintReviewed) || (page === 'privacy' && !business.legal.privacyReviewed));
+
+// Structured data. Only verified facts: name, the services listed on this site, languages.
+// No address, phone, legal form, founders' titles, reviews or certifications.
+const crumb = (pos: number, name: string, path: string) => ({ '@type': 'ListItem', position: pos, name, item: absUrl(path) });
+if (page === 'home') {
+  const org: Record<string, unknown> = {
+    '@context': 'https://schema.org', '@type': 'Organization', '@id': absUrl(`${BASE}#organization`),
+    name: 'Darko Engineering', description: t(lang, 'seo.home.desc'),
+    knowsAbout: ['EPLAN Electric P8', t(lang, 'svc.bms.t'), 'KNX', t(lang, 'svc.plc.t'), t(lang, 'svc.lv.t'), t(lang, 'svc.ats.t'), t(lang, 'svc.pfc.t'), t(lang, 'rel.title')],
+  };
+  if (siteUrl) { org.url = absUrl(BASE); org.logo = absUrl(`${BASE}icon-512.png`); }
+  if (business.email) org.email = business.email; // only once the real address is set
+  jsonLd = [org, {
+    '@context': 'https://schema.org', '@type': 'WebSite', name: 'Darko Engineering', inLanguage: lang,
+    publisher: { '@id': absUrl(`${BASE}#organization`) }, ...(siteUrl ? { url: absUrl(routePathOf('home')) } : {}),
+  }];
+} else if (project) {
+  const p = alternates![lang]!;
+  jsonLd = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    crumb(1, t(lang, 'nav.home'), routePathOf('home')), crumb(2, t(lang, 'nav.projects'), routePathOf('projects')), crumb(3, title!, p)] }];
+} else if (!article) {
+  jsonLd = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    crumb(1, t(lang, 'nav.home'), routePathOf('home')), crumb(2, t(lang, `nav.${page}`), routePathOf(page))] }];
+}
+---
+<BaseLayout lang={lang} page={page} title={title} seoTitle={seoTitle} noindex={noindex} description={description} alternates={alternates} switchLinks={switchLinks} previewDepth={project || article ? 1 : 0} ogType={ogType} ogImage={ogImage} jsonLd={jsonLd}>
+  {article ? <ArticleView lang={lang} article={article} related={related} /> : project ? <ProjectDetail lang={lang} project={project} /> : <View lang={lang} kind={page} />}
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import SheetGlow from './ambient/SheetGlow.astro';
+// Single-line diagram of a main distribution board, drawn on scroll.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+const feeders = [80, 150, 220, 290, 360, 430];
+---
+<figure class="sheet sheet-pwr on-scroll amb-host" style="margin:0">
+  <svg viewBox="0 0 520 330" role="img" aria-labelledby="pwrT">
+    <title id="pwrT">{t(lang, 'srv.pwr.diag')}</title>
+    <rect class="frame" x="6" y="6" width="508" height="318" rx="2"/>
+    <g class="w live">
+      <circle class="draw" pathLength="1" cx="255" cy="40" r="14"/>
+      <circle class="draw" pathLength="1" cx="255" cy="58" r="14"/>
+      <path class="draw d2" pathLength="1" d="M255 72V100M255 136V170"/>
+      <path class="draw d2" pathLength="1" d="M246 100l18 36M264 100l-18 36"/>
+      <path class="draw d3 bus" pathLength="1" d="M50 170H470"/>
+      {feeders.map((x) => <path class="draw d4" pathLength="1" d={`M${x} 170V196M${x} 226V262M${x - 6} 256l6 8 6-8`} />)}
+      {feeders.map((x) => <path class="draw d4" pathLength="1" d={`M${x - 7} 196l14 30M${x + 7} 196l-14 30`} style="stroke-width:1.6" />)}
+    </g>
+    <text class="lbl" x="276" y="52">{t(lang, 'srv.pwr.in')}</text>
+    <text class="lbl" x="276" y="122">-QF0</text>
+    <text class="lbl lbl-g" x="50" y="160">{t(lang, 'srv.pwr.bus')}</text>
+    {feeders.map((x, i) => <text class="lbl" x={x - 10} y="284">Q{i + 1}</text>)}
+    <g aria-hidden="true">
+      <path class="flow fl" d={`M255 72V170M255 170H50M255 170H470${feeders.map((x) => `M${x} 170V262`).join('')}`} />
+    </g>
+    <path class="frame" d="M6 296H514M226 296V324M376 296V324"/>
+    <text class="tb" x="18" y="314">{t(lang, 'srv.pwr.sheet')}</text>
+    <text class="tb" x="238" y="314">=GRO +EA1</text>
+    <text class="tb" x="388" y="314">400/230 V</text>
+  </svg>
+  <SheetGlow w={520} h={330} cycle={26} start={5} items={[
+  { k: 'box', x: 244, y: 98, w: 22, h: 40, on: 0, off: 9 },
+  { k: 'seg', x: 50, y: 170, w: 420, on: 0.6, off: 9 },
+  ...[80, 150, 220, 290, 360, 430].map((x, i) => ({ k: 'dot' as const, x, y: 211, on: 1.2 + i * 0.45, off: 9 })),
+]} />
+</figure>

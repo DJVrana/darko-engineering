@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import LangSwitch from './LangSwitch.astro';
+import Button from './Button.astro';
+import { navOrder, type Lang, type PageKey } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+interface Props { lang: Lang; page: PageKey; switchLinks?: Partial<Record<Lang, string>>; }
+const { lang, page, switchLinks } = Astro.props;
+const items = navOrder.map((key) => ({ key, label: t(lang, `nav.${key}`), url: href(key, lang, lang) }));
+const contactUrl = href('contact', lang, lang);
+---
+<header>
+  <div class="wrap bar">
+    <a class="brand" href={href('home', lang, lang)}>
+      <Logo />
+      <div><b>DARKO</b> <span>ENGINEERING</span></div>
+    </a>
+    <nav class="main" aria-label={t(lang, 'nav.label')}>
+      <ul>
+        {items.map((i) => <li><a href={i.url} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>)}
+      </ul>
+    </nav>
+    <LangSwitch lang={lang} page={page} links={switchLinks} />
+    <Button href={contactUrl} current={page === 'contact'}>{t(lang, 'nav.contact')}</Button>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav"
+            data-open={t(lang, 'nav.open')} data-close={t(lang, 'nav.close')} aria-label={t(lang, 'nav.open')}>
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label={t(lang, 'nav.menu')}>
+  <div class="wrap">
+    <nav aria-label={t(lang, 'nav.label')}>
+      <ul>
+        {[...items, { key: 'contact', label: t(lang, 'nav.contact'), url: contactUrl }].map((i) => (
+          <li><a class="item" href={i.url} aria-current={i.key === page ? 'page' : undefined}>{i.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="foot">
+      <Button href={contactUrl}>{t(lang, 'cta.send')}</Button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+(() => {
+  const btn = document.querySelector('.menu-btn');
+  const panel = document.getElementById('mnav');
+  if (!btn || !panel) return;
+  // Everything behind the open menu is made inert: not focusable, hidden from screen readers.
+  const background = () => [document.querySelector('main'), document.querySelector('footer'),
+    document.querySelector('.skip-link'), document.querySelector('header .brand'), document.querySelector('header .lang'),
+    document.querySelector('.langhint')].filter(Boolean);
+  const focusables = () => [btn, ...panel.querySelectorAll('a[href], button:not([disabled])')];
+  const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+  const set = (open, returnFocus = false) => {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? btn.dataset.close : btn.dataset.open);
+    panel.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+    background().forEach((el) => { el.inert = open; });
+    if (open) panel.querySelector('a')?.focus({ preventScroll: true });
+    else if (returnFocus) btn.focus();
+  };
+  btn.addEventListener('click', () => set(!isOpen()));
+  panel.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); set(false, true); return; }
+    if (e.key !== 'Tab') return;
+    // keep focus inside the menu: the menu button and the panel form one cycle
+    const items = focusables(), first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  matchMedia('(min-width:1181px)').addEventListener('change', (m) => { if (m.matches && isOpen()) set(false); });
+})();
+</script>

@@ -1,0 +1,12 @@
+# DEVELOPMENT EXAMPLE, NOT A REAL ARTICLE.
+# It demonstrates every feature of the article template. `draft` and `example`
+# keep it out of every production build. Copy the whole folder to start a real article.
+draft: true
+example: true
+number: DOK-000
+category: tutorial          # eplan | ee | bms | ind | plc | relay | tutorial
+published: 2026-11-18
+updated:                    # e.g. 2027-02-01
+author:                     # darko | srecko | leave empty for company articles
+cover:                      # e.g. ./cover.jpg (file in this folder, optimized at build)
+relatedServices: [eplan, training]

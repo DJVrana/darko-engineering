@@ -1,0 +1,32 @@
+---
+// Generic smart relay modules on a DIN rail. Brand names as text only, no logos.
+const devices = [
+  { name: 'Siemens LOGO!' },
+  { name: 'Eaton / Moeller easy' },
+  { name: 'Schneider Zelio Logic' },
+  { name: 'Crouzet Millenium 3' },
+];
+const pattern = [[1, 0, 0, 1], [0, 1, 1, 0], [1, 1, 0, 0], [0, 0, 1, 1]];
+---
+<ul class="din din-ctrl">
+  {devices.map((d, i) => (
+    <li class="mod" style={`--i:${i}`}>
+      <div class="ctrl">
+        <div class="ctrl-terms" aria-hidden="true">
+          {['L', 'N', 'I1', 'I2', 'I3', 'I4'].map((x) => <span><i></i>{x}</span>)}
+        </div>
+        <div class="ctrl-body">
+          <div class="screen" aria-hidden="true">
+            <span class="scr1">Q {pattern[i].map((on) => (on ? '■' : '□')).join('')}</span>
+            <span class="scr2">RUN</span>
+          </div>
+          <div class="keys" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <b>{d.name}</b>
+        </div>
+        <div class="ctrl-terms out" aria-hidden="true">
+          {pattern[i].map((on, q) => <span><em class:list={['qled', { on: on === 1 }]} style={`--q:${q}`}></em><i></i>Q{q + 1}</span>)}
+        </div>
+      </div>
+    </li>
+  ))}
+</ul>

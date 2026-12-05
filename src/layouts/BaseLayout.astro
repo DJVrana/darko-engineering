@@ -1,0 +1,130 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/ambient.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LangHint from '../components/LangHint.astro';
+import AmbientRuntime from '../components/ambient/AmbientRuntime.astro';
+import { languages, defaultLang, type Lang, type PageKey } from '../i18n/config';
+import { t, routePath, BASE } from '../i18n/utils';
+// Fonts preloaded for the first screen: headings (Archivo) and body text (Plex Sans 400).
+// Croatian pages also need the Latin Extended files for č ć đ š ž in the hero.
+import archivoLatin from '../assets/fonts/archivo-latin.woff2?url';
+import archivoLatinExt from '../assets/fonts/archivo-latin-ext.woff2?url';
+import plexLatin from '../assets/fonts/plex-sans-latin-400.woff2?url';
+import plexLatinExt from '../assets/fonts/plex-sans-latin-ext-400.woff2?url';
+
+interface Props {
+  lang: Lang; page: PageKey; title?: string; description?: string;
+  /** Clean URLs of this page in other languages (hreflang). Defaults to the page in every language. */
+  alternates?: Partial<Record<Lang, string>>;
+  /** Links for the language switch. Defaults to the same page in every language. */
+  switchLinks?: Partial<Record<Lang, string>>;
+  /** Preview builds only: how many folders deeper than the language folder this file sits. */
+  previewDepth?: number;
+  /** Open Graph: 'website' by default, 'article' for blog articles. */
+  ogType?: string;
+  /** Absolute or root-relative image URL for social previews. */
+  ogImage?: string;
+  /** Structured data objects, written as JSON-LD. */
+  jsonLd?: object[];
+  /** Complete <title> as written (main pages); otherwise "title | Darko Engineering". */
+  seoTitle?: string;
+  /** Keep the page out of search results (e.g. the 404 page). */
+  noindex?: boolean;
+}
+const { lang, page, title, description, switchLinks, previewDepth = 0, ogType = 'website', ogImage, jsonLd = [], noindex = false, seoTitle } = Astro.props;
+const alternates = Astro.props.alternates ?? Object.fromEntries(languages.map((l) => [l, routePath(page, l)]));
+const fullTitle = seoTitle ?? (title ? `${title} | Darko Engineering` : 'Darko Engineering');
+const site = Astro.site;
+const abs = (p: string) => (site ? new URL(p, site).href : p);
+// Preview builds write /de/ and /en/ home pages as de.html and en.html at the root;
+// a <base> keeps their relative links pointing into the language folder.
+const isPreview = process.env.PREVIEW === '1';
+const previewBase = !isPreview ? null
+  : previewDepth > 0 ? '../'.repeat(previewDepth)
+  : page === 'home' && lang !== defaultLang ? `${lang}/` : null;
+// x-default: English where it exists, otherwise German, otherwise Croatian.
+const xDefault = alternates.en ?? alternates.de ?? alternates.hr;
+// STAGING=1: test deployment (e.g. GitHub Pages before launch). Nothing is indexed.
+const staging = process.env.STAGING === '1';
+const preloads = lang === 'hr' ? [archivoLatin, archivoLatinExt, plexLatin, plexLatinExt] : [archivoLatin, plexLatin];
+---
+<!DOCTYPE html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  {previewBase && <base href={previewBase} />}
+  <script is:inline>document.documentElement.classList.add("js")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description ?? t(lang, 'meta.desc')}>
+  <meta name="theme-color" content="#0E1726">
+  {(noindex || staging) && <meta name="robots" content="noindex, nofollow">}
+  {preloads.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+  <link rel="icon" href={`${BASE}favicon.ico`} sizes="32x32">
+  <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml">
+  <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`}>
+  <link rel="manifest" href={`${BASE}site.webmanifest`}>
+  {alternates[lang] && <link rel="canonical" href={abs(alternates[lang]!)} />}
+  <meta property="og:type" content={ogType}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description ?? t(lang, 'meta.desc')}>
+  <meta property="og:site_name" content="Darko Engineering">
+  <meta property="og:locale" content={{ hr: 'hr_HR', de: 'de_DE', en: 'en_GB' }[lang]}>
+  {alternates[lang] && <meta property="og:url" content={abs(alternates[lang]!)} />}
+  {ogImage && <meta property="og:image" content={abs(ogImage)} />}
+  <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'}>
+  {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  {languages.filter((l) => alternates[l]).map((l) => <link rel="alternate" hreflang={l} href={abs(alternates[l]!)} />)}
+  {xDefault && <link rel="alternate" hreflang="x-default" href={abs(xDefault)} />}
+</head>
+<body>
+  <a class="skip-link" href="#main">{t(lang, 'skip')}</a>
+  <Header lang={lang} page={page} switchLinks={switchLinks} />
+  {lang === 'hr' && page === 'home' && !noindex && <LangHint />}
+  <main id="main" tabindex="-1"><slot /></main>
+  <Footer lang={lang} />
+  <AmbientRuntime />
+  <script is:inline>
+  // Scroll reveals, once per element. Content stays visible without JS.
+  (() => {
+    document.querySelectorAll(".svc svg *").forEach((el) => el.setAttribute("pathLength", "1"));
+    const targets = document.querySelectorAll(".svc li, .index, .sv-docs, .sheet, .din, .tl, .path");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!("IntersectionObserver" in window)) { targets.forEach((t) => t.classList.add("in")); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) {
+        e.target.classList.add("in"); io.unobserve(e.target);
+        // diagrams: start the current flow once the drawing has finished
+        if (e.target.classList.contains("on-scroll")) setTimeout(() => e.target.classList.add("ready"), reduced ? 0 : 1900);
+      } });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    targets.forEach((t) => io.observe(t));
+  })();
+
+  // Skip link: move focus to <main> directly (also works with the <base> used in previews).
+  document.querySelector(".skip-link")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const m = document.getElementById("main");
+    m.focus({ preventScroll: true }); m.scrollIntoView();
+  });
+
+  // Continuous decorative animations (current flow in the diagrams) pause while off screen.
+  (() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle("paused", !e.isIntersecting));
+    });
+    document.querySelectorAll(".sheet, .sim").forEach((el) => io.observe(el));
+    // ambient background activity runs only while its section is on screen
+    const amb = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle("amb-run", e.isIntersecting));
+    }, { rootMargin: "80px 0px" });
+    document.querySelectorAll("[data-amb]").forEach((el) => amb.observe(el));
+  })();
+  </script>
+</body>
+</html>

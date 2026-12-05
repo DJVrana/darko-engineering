@@ -1,0 +1,48 @@
+---
+// Category filter + portfolio grid. Filtering happens in the browser, no reload.
+import ProjectCard from './ProjectCard.astro';
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+import { projectCategories } from '../data/categories';
+import type { Project } from '../data/projects';
+interface Props { lang: Lang; projects: Project[]; }
+const { lang, projects } = Astro.props;
+const cats = ['all', ...projectCategories];
+const forms = { one: t(lang, 'pr.count.one'), few: t(lang, 'pr.count.few'), other: t(lang, 'pr.count.other') };
+const countText = (n: number) => (forms[new Intl.PluralRules(lang).select(n) as keyof typeof forms] ?? forms.other).replace('{n}', String(n));
+const counts = Object.fromEntries(cats.map((c) => [c, c === 'all' ? projects.length : projects.filter((p) => p.data.category === c).length]));
+---
+<div class="pgrid-wrap" data-lang={lang} data-forms={JSON.stringify(forms)}>
+  <div class="pfilter" role="group" aria-label={t(lang, 'pr.filter')}>
+    {cats.map((c, i) => (
+      <button type="button" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'} disabled={counts[c] === 0 && c !== 'all'}>
+        {t(lang, `pr.cat.${c}`)}<span class="n">{counts[c]}</span>
+      </button>
+    ))}
+  </div>
+  <p class="pcount" aria-live="polite">{countText(projects.length)}</p>
+  <ul class="pgrid">
+    {projects.map((p) => <ProjectCard lang={lang} project={p} />)}
+  </ul>
+  <p class="pnone" hidden>{t(lang, 'pr.none')}</p>
+</div>
+
+<script is:inline>
+(() => {
+  document.querySelectorAll(".pgrid-wrap").forEach((wrap) => {
+    const buttons = [...wrap.querySelectorAll("[data-filter]")];
+    const cards = [...wrap.querySelectorAll(".pcard")];
+    const count = wrap.querySelector(".pcount"), none = wrap.querySelector(".pnone");
+    const forms = JSON.parse(wrap.dataset.forms), rules = new Intl.PluralRules(wrap.dataset.lang);
+    const countText = (n) => (forms[rules.select(n)] || forms.other).replace("{n}", n);
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const f = b.dataset.filter;
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      let shown = 0;
+      cards.forEach((c) => { const on = f === "all" || c.dataset.cat === f; c.hidden = !on; if (on) shown++; });
+      count.textContent = countText(shown);
+      none.hidden = shown > 0;
+    }));
+  });
+})();
+</script>

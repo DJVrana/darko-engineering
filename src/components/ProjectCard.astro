@@ -1,0 +1,33 @@
+---
+// Portfolio card styled as a drawing sheet: image area with corner marks,
+// title, summary, technologies and a title block with ID, year and link.
+import type { Lang } from '../i18n/config';
+import { t, projectHref, assetHref } from '../i18n/utils';
+import { slugOf, type Project } from '../data/projects';
+interface Props { lang: Lang; project: Project; }
+const { lang, project } = Astro.props;
+const d = project.data;
+const txt = d.text[lang]!;
+const url = projectHref(slugOf(project), lang, lang);
+---
+<li class="pcard" data-cat={d.category}>
+  <a class="pcard-link" href={url} aria-label={`${t(lang, 'pr.view')}: ${txt.title}`}></a>
+  <div class="pcard-img">
+    {d.cover
+      ? <img src={assetHref(d.cover, lang)} alt="" loading="lazy" />
+      : <div class="pcard-ph" aria-hidden="true"><span>{t(lang, 'pr.noImage')}</span></div>}
+    <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
+    {d.example && <span class="dev-badge">{t(lang, 'pr.dev.badge')}</span>}
+  </div>
+  <div class="pcard-body">
+    <span class="pcard-cat">{t(lang, `pr.cat.${d.category}`)}</span>
+    <h3>{txt.title}</h3>
+    <p>{txt.summary}</p>
+    {d.technologies.length > 0 && <ul class="chips">{d.technologies.map((x) => <li>{x}</li>)}</ul>}
+  </div>
+  <div class="pcard-tb">
+    <span>{d.code ?? '—'}</span>
+    <span>{d.year ?? ''}</span>
+    <span class="go">{t(lang, 'pr.view')}</span>
+  </div>
+</li>

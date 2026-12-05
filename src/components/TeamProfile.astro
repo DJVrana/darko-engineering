@@ -1,0 +1,42 @@
+---
+// One team profile. Only confirmed data is shown; missing fields appear as marked
+// placeholders in preview builds and are left out of production builds.
+import type { Lang } from '../i18n/config';
+import type { Member } from '../data/team';
+import { isPreviewBuild } from '../data/business';
+import { t } from '../i18n/utils';
+interface Props { lang: Lang; member: Member; index: number; }
+const { lang, member, index } = Astro.props;
+const ph = t(lang, 'ct2.ph');
+const role = member.role[lang];
+const bio = member.bio[lang];
+const exp = member.expertise[lang];
+const tag = `-E${index + 1}`;
+const name = [member.firstName, member.lastName].filter(Boolean).join(' ');
+const incomplete = !member.lastName || !member.title || !role || !bio || !exp.length || !member.photo;
+---
+<article class="person" aria-labelledby={`p-${member.id}`}>
+  <div class="photo">
+    {member.photo
+      ? <img src={member.photo} alt={name} loading="lazy" width="800" height="1000" />
+      : <div class="photo-ph" role="img" aria-label={isPreviewBuild ? `${t(lang, 'ab.team.photo')}: ${member.firstName}` : member.firstName}>
+          <span class="mono">{member.firstName.charAt(0)}</span>
+          {isPreviewBuild && <span class="ph-note">{t(lang, 'ab.team.photo')}<br /><small>{t(lang, 'ab.team.photoHint')}</small></span>}
+        </div>}
+    <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
+    <span class="bmk">{tag}</span>
+  </div>
+  <div class="person-body">
+    <h3 id={`p-${member.id}`}>{member.firstName} {member.lastName || (isPreviewBuild && <span class="ph-text">{t(lang, 'ab.team.lastName')}</span>)}</h3>
+    {member.title
+      ? <p class="ptitle">{member.title}</p>
+      : isPreviewBuild && <p class="ptitle ph-text">{t(lang, 'ab.team.titlePh')}</p>}
+    {role ? <p class="role">{role}</p> : isPreviewBuild && <p class="role"><span class="ph-text">{t(lang, 'ab.team.role')}</span></p>}
+    {bio ? <p class="bio">{bio}</p> : isPreviewBuild && <p class="bio"><span class="ph-text">{t(lang, 'ab.team.bio')}</span></p>}
+    {(exp.length > 0 || isPreviewBuild) && <h4>{t(lang, 'ab.team.exp')}</h4>}
+    {exp.length
+      ? <ul class="exp">{exp.map((e) => <li>{e}</li>)}</ul>
+      : isPreviewBuild && <p class="ph-text">{t(lang, 'ab.team.expPh')}</p>}
+    {isPreviewBuild && incomplete && <span class="ph">{ph}</span>}
+  </div>
+</article>

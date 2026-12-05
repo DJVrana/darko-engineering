@@ -1,0 +1,111 @@
+---
+// Hero ambience: a signal point runs along the existing 40 px drafting grid below the hero text,
+// lights the junctions it passes, and when it arrives the grid line in the column gap glows upward.
+// Two other grid lines brighten now and then; a faint gold light drifts behind the diagram (desktop).
+// Positions are snapped to the real grid from the live layout, so the lines always sit exactly on it.
+// Only transform and opacity are animated (composited, no repaints). Paused off screen and in
+// background tabs; nothing runs with prefers-reduced-motion.
+---
+<div class="amb amb-hero" aria-hidden="true">
+  <i class="amb-light"></i>
+  <i class="amb-vline" data-v="1"></i>
+  <i class="amb-vline" data-v="2"></i>
+  <i class="amb-vline" data-v="3"></i>
+  <i class="amb-trace" data-t="a"></i>
+  <i class="amb-trace" data-t="b"></i>
+  <i class="amb-trace" data-t="c"></i>
+  <i class="amb-node" data-n="1"></i>
+  <i class="amb-node" data-n="2"></i>
+  <i class="amb-term"></i>
+  <i class="amb-dot"></i>
+</div>
+<script is:inline>
+(() => {
+  const box = document.querySelector('.amb-hero');
+  if (!box || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = box.parentElement;
+  const q = (s) => box.querySelector(s);
+  const G = 40, OFF = 39.5;              // grid pitch and line offset of the hero background
+  const T = 26000;                       // one full cycle, ms
+  let anims = [];
+
+  const gx = (x) => OFF + G * Math.round((x - OFF) / G);   // nearest grid line
+  const place = (el, css) => Object.assign(el.style, css);
+
+  function build() {
+    anims.forEach((a) => a.cancel()); anims = [];
+    const H = hero.offsetHeight, W = hero.offsetWidth;
+    const wrap = hero.querySelector('.wrap');
+    const content = wrap.getBoundingClientRect(), top = hero.getBoundingClientRect().top;
+    const bottom = content.bottom - top;  // content bottom inside the hero
+    // first grid row at least 12 px below the content, and a second row if it fits
+    const rowA = OFF + G * Math.ceil((bottom + 12 - OFF) / G);
+    const rowB = rowA + G < H - 2 ? rowA + G : null;
+    if (rowA > H - 2) { box.hidden = true; return; }
+    box.hidden = false;
+    const wide = W > 980;
+    const cols = wrap.firstElementChild.getBoundingClientRect();
+    const gapX = wide ? gx(cols.right + 28) : null;         // grid line in the column gap
+    const j1 = gx(Math.min(W * 0.32, (wide ? gapX : W) - 3 * G));
+    const end = wide ? gapX : gx(W * 0.72);
+
+    // static traces: the stretch of grid the signal follows, lit very faintly
+    const ta = q('[data-t="a"]'), tb = q('[data-t="b"]'), tc = q('[data-t="c"]');
+    place(ta, { left: '0px', top: rowA - 0.5 + 'px', width: (rowB ? j1 : end) + 'px' });
+    if (rowB) {
+      place(tb, { left: j1 - 0.5 + 'px', top: rowA + 'px', height: G + 'px', display: '' });
+      place(tc, { left: j1 + 'px', top: rowB - 0.5 + 'px', width: end - j1 + 'px', display: '' });
+    } else { tb.style.display = tc.style.display = 'none'; }
+    const yEnd = rowB ?? rowA;
+    place(q('[data-n="1"]'), { left: j1 + 'px', top: rowA + 'px' });
+    place(q('[data-n="2"]'), { left: j1 + 'px', top: yEnd + 'px', display: rowB ? '' : 'none' });
+    place(q('.amb-term'), { left: end + 'px', top: yEnd + 'px' });
+
+    // vertical grid lines that brighten: column gap (fed by the signal) and the two outer gutters
+    const v = [...box.querySelectorAll('.amb-vline')];
+    // gutter lines only where the page margin is wide enough to keep them clear of the text
+    const wr = wrap.getBoundingClientRect(), padL = cols.left, padR = W - (wr.right - 28);
+    const vx = wide ? [gapX, padL >= 60 ? gx(padL / 2) : null, padR >= 60 ? gx(W - padR / 2) : null] : [];
+    v.forEach((el, i) => { el.style.display = vx[i] ? '' : 'none'; if (vx[i]) place(el, { left: vx[i] - 0.5 + 'px', height: yEnd + 'px' }); });
+
+    // signal route, timed by distance (about 75 px/s)
+    const pts = rowB ? [[-12, rowA], [j1, rowA], [j1, rowB], [end, rowB]] : [[-12, rowA], [end, rowA]];
+    const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    const len = seg.reduce((a, b) => a + b, 0), run = len / 75 * 1000 / T;   // fraction of the cycle
+    let acc = 0;
+    const at = [0, ...seg.map((s) => (acc += s) / len * run)];
+    const tr = ([x, y]) => `translate3d(${x}px,${y}px,0)`;
+    const opt = { duration: T, iterations: Infinity, easing: 'linear' };
+    const dotKf = pts.map((p, i) => ({ offset: at[i], transform: tr(p), opacity: i === 0 ? 0 : 1 }));
+    dotKf.splice(1, 0, { offset: Math.min(0.015, at[1] / 2), transform: tr([pts[0][0] + 1.2, pts[0][1]]), opacity: 1 });
+    dotKf.push({ offset: run + 0.02, transform: tr(pts.at(-1)), opacity: 0 }, { offset: 1, transform: tr(pts.at(-1)), opacity: 0 });
+    // keep offsets strictly increasing
+    for (let i = 1; i < dotKf.length; i++) if (dotKf[i].offset <= dotKf[i - 1].offset) dotKf[i].offset = dotKf[i - 1].offset + 0.0005;
+    anims.push(q('.amb-dot').animate(dotKf, opt));
+
+    const flash = (el, t, hold = 0.05, fade = 0.12) => anims.push(el.animate([
+      { offset: 0, opacity: 0 }, { offset: Math.max(0.0001, t - 0.01), opacity: 0 }, { offset: t, opacity: 1 },
+      { offset: Math.min(t + hold, 0.98), opacity: 1 }, { offset: Math.min(t + hold + fade, 0.99), opacity: 0 }, { offset: 1, opacity: 0 }], opt));
+    flash(q('[data-n="1"]'), at[1]);
+    if (rowB) flash(q('[data-n="2"]'), at[2]);
+    flash(q('.amb-term'), run, 0.07, 0.14);
+    // arriving signal climbs the column-gap grid line, fading out as it rises
+    if (vx[0]) anims.push(v[0].animate([
+      { offset: 0, opacity: 0, transform: 'scaleY(0)' }, { offset: run, opacity: 0, transform: 'scaleY(0)' },
+      { offset: run + 0.01, opacity: 1, transform: 'scaleY(0)' }, { offset: run + 0.2, opacity: 1, transform: 'scaleY(1)' },
+      { offset: Math.min(run + 0.32, 0.99), opacity: 0, transform: 'scaleY(1)' }, { offset: 1, opacity: 0, transform: 'scaleY(1)' }], opt));
+    // the gutter lines simply brighten and fade, at other moments of the cycle
+    [[1, 0.60], [2, 0.80]].forEach(([i, t]) => vx[i] && anims.push(v[i].animate([
+      { offset: 0, opacity: 0 }, { offset: t, opacity: 0 }, { offset: t + 0.07, opacity: 0.8 }, { offset: Math.min(t + 0.18, 0.99), opacity: 0 }, { offset: 1, opacity: 0 }], opt)));
+    if (!running) anims.forEach((a) => a.pause());
+  }
+
+  let running = false, inView = false, raf;
+  const sync = () => { running = inView && !document.hidden; anims.forEach((a) => (running ? a.play() : a.pause())); };
+  const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(build); });
+  // start after the hero's own entrance animation, so the first seconds stay calm
+  setTimeout(() => { build(); io.observe(hero); ro.observe(hero); }, 2600);
+})();
+</script>

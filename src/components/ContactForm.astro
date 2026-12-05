@@ -1,0 +1,232 @@
+---
+// Project enquiry form. Validation runs in the browser; a real backend must
+// validate again (fields, file type and size) because browser checks can be bypassed.
+// While site.formEndpoint is empty, nothing is sent and the visitor is told so.
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+import { site } from '../data/site';
+
+const { lang } = Astro.props as { lang: Lang };
+const max = site.maxUploadMB;
+const tm = (k: string) => t(lang, k).replace('{max}', String(max));
+const countries = ['de', 'at', 'ch', 'hr', 'other'];
+const services = ['eplan', 'cabinet', 'bms', 'ind', 'pwr', 'ats', 'pfc', 'relay', 'training', 'other'];
+const accept = site.uploadTypes.map((x) => `.${x}`).join(',');
+const msgs = {
+  name: tm('ct2.e.name'), email: tm('ct2.e.email'), phone: tm('ct2.e.phone'), desc: tm('ct2.e.desc'),
+  fileType: tm('ct2.e.fileType'), fileSize: tm('ct2.e.fileSize'), consent: tm('ct2.e.consent'),
+  summary: tm('ct2.e.summary'), notConnected: tm('ct2.st.notConnected'), ok: tm('ct2.st.ok'),
+  fail: tm('ct2.st.fail'), sending: tm('ct2.sending'), submit: tm('ct2.submit'),
+};
+---
+<form class="ct-form" id="enquiry" novalidate
+      action={site.formEndpoint || undefined} method="post" enctype="multipart/form-data"
+      data-endpoint={site.formEndpoint} data-max={max} data-types={site.uploadTypes.join(',')}
+      data-msgs={JSON.stringify(msgs)} aria-labelledby="h-form">
+  <div class="ct-form-head">
+    <h2 id="h-form">{t(lang, 'ct2.form.title')}</h2>
+    <p>{t(lang, 'ct2.form.req')}</p>
+  </div>
+
+  <fieldset>
+    <legend><span class="no">1</span>{t(lang, 'ct2.g1')}</legend>
+    <div class="fields">
+      <div class="field">
+        <label for="f-name">{t(lang, 'ct2.f.name')} <span class="req" aria-hidden="true">*</span></label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name" />
+        <p class="err" id="e-name"></p>
+      </div>
+      <div class="field">
+        <label for="f-company">{t(lang, 'ct2.f.company')}</label>
+        <input id="f-company" name="company" type="text" autocomplete="organization" />
+      </div>
+      <div class="field">
+        <label for="f-email">{t(lang, 'ct2.f.email')} <span class="req" aria-hidden="true">*</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="e-email" />
+        <p class="err" id="e-email"></p>
+      </div>
+      <div class="field">
+        <label for="f-phone">{t(lang, 'ct2.f.phone')}</label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="e-phone" />
+        <p class="err" id="e-phone"></p>
+      </div>
+      <div class="field full">
+        <label for="f-country">{t(lang, 'ct2.f.country')}</label>
+        <select id="f-country" name="country" autocomplete="country-name">
+          <option value="">{t(lang, 'ct2.f.select')}</option>
+          {countries.map((c) => <option value={c}>{t(lang, `ct2.c.${c}`)}</option>)}
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="no">2</span>{t(lang, 'ct2.g2')}</legend>
+    <div class="fields">
+      <div class="field full">
+        <label for="f-service">{t(lang, 'ct2.f.service')}</label>
+        <select id="f-service" name="service">
+          <option value="">{t(lang, 'ct2.f.select')}</option>
+          {services.map((s) => <option value={s}>{t(lang, `ct2.s.${s}`)}</option>)}
+        </select>
+      </div>
+      <div class="field full">
+        <label for="f-desc">{t(lang, 'ct2.f.desc')} <span class="req" aria-hidden="true">*</span></label>
+        <p class="hint" id="h-desc">{t(lang, 'ct2.f.descHint')}</p>
+        <textarea id="f-desc" name="description" rows="6" required minlength="20" aria-describedby="h-desc e-desc"></textarea>
+        <p class="err" id="e-desc"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="no">3</span>{t(lang, 'ct2.g3')}</legend>
+    <div class="field">
+      <span class="label" id="l-file">{t(lang, 'ct2.file.label')}</span>
+      <div class="drop" id="drop">
+        <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 4h22l10 10v30H4Z"/><path d="M26 4v10h10M11 24h18M11 31h18M11 38h11"/></svg>
+        <div class="drop-text">
+          <span class="drop-main">{t(lang, 'ct2.file.drop')}</span>
+          <span class="drop-sub">{tm('ct2.file.types')}</span>
+        </div>
+        <input id="f-file" name="attachment" type="file" accept={accept} aria-labelledby="l-file" aria-describedby="e-file" />
+      </div>
+      <div class="file-row" id="file-row" hidden>
+        <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 4h22l10 10v30H4Z"/><path d="M26 4v10h10"/></svg>
+        <span class="file-name" id="file-name"></span>
+        <span class="file-size" id="file-size"></span>
+        <button type="button" class="file-x" id="file-x" aria-label={t(lang, 'ct2.file.remove')}>×</button>
+      </div>
+      <p class="err" id="e-file"></p>
+    </div>
+
+    {site.privacyMode === 'consent' ? (
+      <div class="field consent">
+        <label class="check">
+          <input id="f-consent" name="consent" type="checkbox" value="yes" required aria-describedby="e-consent" />
+          <span>{t(lang, 'ct2.consent.a')}<a href={href('privacy', lang, lang)}>{t(lang, 'ct2.consent.link')}</a>{t(lang, 'ct2.consent.b')} <span class="req" aria-hidden="true">*</span></span>
+        </label>
+        <p class="err" id="e-consent"></p>
+      </div>
+    ) : (
+      <p class="field privacy-note">{t(lang, 'ct2.notice.a')}<a href={href('privacy', lang, lang)}>{t(lang, 'ct2.notice.link')}</a>{t(lang, 'ct2.notice.b')}</p>
+    )}
+
+    <!-- spam trap: hidden from people, bots tend to fill it -->
+    <div class="hp" aria-hidden="true">
+      <label for="f-website">Website</label>
+      <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+  </fieldset>
+
+  <div class="ct-submit">
+    <button class="btn btn-gold" type="submit" id="f-submit">{t(lang, 'ct2.submit')}</button>
+    <div class="form-status" id="f-status" role="status" aria-live="polite" hidden></div>
+  </div>
+</form>
+
+<script is:inline>
+(() => {
+  const form = document.getElementById("enquiry");
+  if (!form) return;
+  const M = JSON.parse(form.dataset.msgs);
+  const maxBytes = Number(form.dataset.max) * 1024 * 1024;
+  const types = form.dataset.types.split(",");
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $("f-file"), drop = $("drop"), row = $("file-row"), status = $("f-status"), submit = $("f-submit");
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const phoneRe = /^[+()\d\s\/-]{6,}$/;
+
+  const rules = {
+    "f-name": (el) => el.value.trim().length >= 2 ? "" : M.name,
+    "f-email": (el) => emailRe.test(el.value.trim()) ? "" : M.email,
+    "f-phone": (el) => !el.value.trim() || phoneRe.test(el.value.trim()) ? "" : M.phone,
+    "f-desc": (el) => el.value.trim().length >= 20 ? "" : M.desc,
+    "f-consent": (el) => el.checked ? "" : M.consent,
+    "f-file": (el) => {
+      const f = el.files && el.files[0];
+      if (!f) return "";
+      const ext = f.name.split(".").pop().toLowerCase();
+      if (!types.includes(ext)) return M.fileType;
+      if (f.size > maxBytes) return M.fileSize;
+      return "";
+    },
+  };
+  const errId = { "f-name": "e-name", "f-email": "e-email", "f-phone": "e-phone", "f-desc": "e-desc", "f-consent": "e-consent", "f-file": "e-file" };
+
+  function check(id) {
+    const el = $(id), msg = rules[id](el), err = $(errId[id]);
+    err.textContent = msg;
+    el.setAttribute("aria-invalid", msg ? "true" : "false");
+    (id === "f-file" ? drop : el.closest(".field")).classList.toggle("bad", !!msg);
+    return !msg;
+  }
+
+  // validate a field once the visitor has left it, then live while they fix it
+  if (!$("f-consent")) { delete rules["f-consent"]; } // 'notice' mode: no checkbox
+  Object.keys(rules).forEach((id) => {
+    const el = $(id);
+    const ev = el.type === "checkbox" || el.type === "file" ? "change" : "blur";
+    el.addEventListener(ev, () => { el.dataset.touched = "1"; check(id); });
+    el.addEventListener("input", () => { if (el.dataset.touched) check(id); });
+  });
+
+  // file selection and drag & drop
+  const fmt = (b) => b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`;
+  function showFile() {
+    const f = fileInput.files && fileInput.files[0];
+    row.hidden = !f;
+    drop.hidden = !!f;
+    if (f) { $("file-name").textContent = f.name; $("file-size").textContent = fmt(f.size); }
+  }
+  fileInput.addEventListener("change", showFile);
+  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, () => drop.classList.add("over")));
+  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
+  $("file-x").addEventListener("click", () => {
+    fileInput.value = ""; showFile(); check("f-file"); fileInput.focus();
+  });
+
+  // preselect a service when arriving with a hash, e.g. kontakt/#training from the Training page
+  const pre = decodeURIComponent(location.hash.slice(1));
+  const svc = $("f-service");
+  if (pre && [...svc.options].some((o) => o.value === pre)) svc.value = pre;
+
+  function setStatus(kind, text) {
+    status.hidden = false;
+    status.className = "form-status " + kind;
+    status.textContent = text;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ids = Object.keys(rules);
+    const bad = ids.filter((id) => !check(id));
+    ids.forEach((id) => { $(id).dataset.touched = "1"; });
+    if (bad.length) {
+      setStatus("warn", M.summary.replace("{n}", bad.length));
+      const first = $(bad[0]);
+      (first.type === "file" ? fileInput : first).focus();
+      return;
+    }
+    if ($("f-website").value) return; // spam trap filled: drop silently
+
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) { setStatus("info", M.notConnected); return; }
+
+    submit.disabled = true;
+    submit.textContent = M.sending;
+    try {
+      const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset(); showFile();
+      ids.forEach((id) => { delete $(id).dataset.touched; });
+      setStatus("ok", M.ok);
+    } catch {
+      setStatus("bad", M.fail);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = M.submit;
+    }
+  });
+})();
+</script>

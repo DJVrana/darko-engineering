@@ -1,0 +1,62 @@
+---
+import HeadAmbient from '../components/ambient/HeadAmbient.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import NotebookArt from '../components/NotebookArt.astro';
+import ArticleGrid from '../components/ArticleGrid.astro';
+import Button from '../components/Button.astro';
+import ContactCta from '../components/ContactCta.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+import { getArticles, showDrafts } from '../data/blog';
+
+const { lang } = Astro.props as { lang: Lang };
+const all = (await getArticles()).filter((a) => a.texts[lang]);
+const published = all.filter((a) => !a.meta.draft && !a.meta.example);
+const drafts = all.filter((a) => a.meta.draft || a.meta.example);
+---
+<section class="page-head tr-head" aria-labelledby="h1" data-amb="head">
+  <HeadAmbient variant="glim-b" />
+  <div class="wrap">
+    <div>
+      <Breadcrumbs lang={lang} items={[{ label: t(lang, 'nav.home'), href: href('home', lang, lang) }, { label: t(lang, 'nav.blog') }]} />
+      <h1 id="h1" class="rise" style="--d:60ms">{t(lang, 'bl.title')}</h1>
+      <p class="lead rise" style="--d:130ms">{t(lang, 'bl.lead')}</p>
+    </div>
+    <NotebookArt lang={lang} />
+  </div>
+</section>
+
+<section aria-labelledby="h-bl" data-amb="acards">
+  <div class="wrap">
+    {published.length > 0
+      ? <>
+          <h2 id="h-bl" class="sr-only">{t(lang, 'nav.blog')}</h2>
+          <ArticleGrid lang={lang} articles={published} id="bl" />
+        </>
+      : <div class="pempty">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 8h30l10 10v38H12Z"/><path d="M42 8v10h10M20 28h24M20 36h24M20 44h14"/></svg>
+          <div>
+            <h2 id="h-bl">{t(lang, 'bl.empty.title')}</h2>
+            <p>{t(lang, 'bl.empty.text')}</p>
+            <div class="actions">
+              <Button href={href('services', lang, lang)}>{t(lang, 'bl.empty.svc')}</Button>
+              <Button href={href('training', lang, lang)} variant="line">{t(lang, 'bl.empty.tr')}</Button>
+            </div>
+          </div>
+        </div>}
+
+    {showDrafts && drafts.length > 0 && (
+      <div class="devzone">
+        <h2>{t(lang, 'bl.dev.title')}</h2>
+        <p>{t(lang, 'bl.dev.text')}</p>
+        <ArticleGrid lang={lang} articles={drafts} id="bl-dev" />
+      </div>
+    )}
+  </div>
+</section>
+
+<section id="kontakt" class="tight" aria-labelledby="h-ct">
+  <div class="wrap">
+    <ContactCta lang={lang} title={t(lang, 'bl.ct.title')} intro={t(lang, 'bl.ct.intro')} button={t(lang, 'bl.ct.btn')} />
+  </div>
+</section>

@@ -1,0 +1,52 @@
+# DEVELOPMENT EXAMPLE, NOT A REAL PROJECT.
+# It shows every field the template supports. `draft: true` and `example: true` keep it
+# out of every production build. Copy this file to start a real project.
+#
+# File name = URL slug: razvodni-ormar-graz.yaml -> /projekti/razvodni-ormar-graz/
+# Images go to public/projects/<slug>/ and are referenced without "public/".
+
+draft: true
+example: true
+code: P-0000-00
+category: pwr                      # eplan | bms | ind | pwr | ats | pfc | relay
+year: 2026                         # optional
+order: 0
+technologies: [EPLAN Electric P8]
+cover:                             # e.g. projects/razvodni-ormar-graz/cover.jpg
+gallery: []                        # - src: projects/<slug>/01.jpg
+                                   #   caption: { hr: "...", de: "...", en: "..." }
+specs:                             # leave out anything you don't have
+  ratedCurrent: "[0000 A]"
+  voltage: "[000/000 V]"
+  software: EPLAN Electric P8
+relatedServices: [pwr, eplan]
+
+text:
+  hr:
+    title: "Primjer projekta (razvojni primjer)"
+    summary: "[Jedna do dvije rečenice o projektu za karticu u popisu.]"
+    overview: "[Pregled projekta: što je bio zadatak i za kakav objekt.]"
+    requirements:
+      - "[Tehnički zahtjev 1]"
+      - "[Tehnički zahtjev 2]"
+    approach: "[Inženjerski pristup: kako je rješenje osmišljeno.]"
+    scope:
+      - "[Opseg rada 1]"
+      - "[Opseg rada 2]"
+    location: "[Grad, država]"
+  de:
+    title: "Beispielprojekt (Entwicklungsbeispiel)"
+    summary: "[Ein bis zwei Sätze zum Projekt für die Projektkarte.]"
+    overview: "[Projektübersicht: Aufgabe und Art des Objekts.]"
+    requirements: ["[Technische Anforderung 1]", "[Technische Anforderung 2]"]
+    approach: "[Technischer Lösungsansatz.]"
+    scope: ["[Leistungsumfang 1]", "[Leistungsumfang 2]"]
+    location: "[Stadt, Land]"
+  en:
+    title: "Example project (development example)"
+    summary: "[One or two sentences about the project for the card.]"
+    overview: "[Project overview: the task and the type of building or plant.]"
+    requirements: ["[Technical requirement 1]", "[Technical requirement 2]"]
+    approach: "[Engineering approach.]"
+    scope: ["[Scope item 1]", "[Scope item 2]"]
+    location: "[City, country]"

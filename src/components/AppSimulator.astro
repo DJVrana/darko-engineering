@@ -1,0 +1,217 @@
+---
+// Interactive examples: pick an application, see its function block diagram,
+// run a simulation (inputs active -> signal flows -> outputs switch on).
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+
+type App = { key: number; inputs: string[]; blocks: string[]; outputs: string[]; on: number[] };
+const apps: App[] = [
+  { key: 1, inputs: ['tr.io.push', 'tr.io.motion'], blocks: ['≥1', 'tr.io.stair'], outputs: ['tr.io.light'], on: [0] },
+  { key: 2, inputs: ['tr.io.min', 'tr.io.max'], blocks: ['RS'], outputs: ['tr.io.pump'], on: [0] },
+  { key: 3, inputs: ['tr.io.thermo', 'tr.io.manual'], blocks: ['≥1', 'TOF'], outputs: ['tr.io.fan'], on: [0] },
+  { key: 4, inputs: ['tr.io.mainsok', 'tr.io.genok'], blocks: ['tr.io.interlock'], outputs: ['tr.io.k1', 'tr.io.k2'], on: [0] },
+  { key: 5, inputs: [], blocks: ['tr.io.week'], outputs: ['tr.io.heat'], on: [0] },
+  { key: 6, inputs: ['tr.io.start', 'tr.io.stop', 'tr.io.sensor'], blocks: ['RS', 'TON'], outputs: ['tr.io.motor'], on: [0] },
+];
+const lbl = (k: string) => (k.startsWith('tr.') ? t(lang, k) : k);
+const CY = 150, BW = 104, BH = 76;
+function geo(a: App) {
+  const bx = a.blocks.length === 1 ? [262] : [200, 346];
+  const inY = a.inputs.map((_, i) => CY + (i - (a.inputs.length - 1) / 2) * 64);
+  const portY = a.inputs.map((_, i) => CY + (i - (a.inputs.length - 1) / 2) * 18);
+  const outY = a.outputs.map((_, i) => CY + (i - (a.outputs.length - 1) / 2) * 76);
+  const last = bx[bx.length - 1] + BW;
+  const wiresIn = inY.map((y, i) => `M156 ${y}H${bx[0] - 22}V${portY[i]}H${bx[0]}`).join('');
+  const chain = bx.length > 1 ? `M${bx[0] + BW} ${CY}H${bx[1]}` : '';
+  const wiresOut = outY.map((y) => `M${last} ${CY}H${last + 22}V${y}H${474}`).join('');
+  return { bx, inY, outY, wiresIn, chain, wiresOut };
+}
+const data = apps.map((a) => ({ ...a, g: geo(a) }));
+---
+<div class="sim" data-run={t(lang, 'tr.ap.run')} data-stop={t(lang, 'tr.ap.stop')}>
+  <div class="sim-tabs" role="tablist" aria-label={t(lang, 'tr.ap.list')}>
+    {data.map((a, i) => (
+      <button type="button" role="tab" id={`tab-${a.key}`} aria-controls={`app-${a.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <span class="no">{String(a.key).padStart(2, '0')}</span>{t(lang, `tr.ap.${a.key}t`)}
+      </button>
+    ))}
+  </div>
+  <div class="sim-stage">
+    {data.map((a, i) => (
+      <div class="sim-panel" role="tabpanel" id={`app-${a.key}`} aria-labelledby={`tab-${a.key}`} hidden={i !== 0}>
+        {a.key === 2 ? (
+        <>
+        {/* Pump control as programmed in LOGO!: I1 (low level) sets the RS latch, I2 (high level) resets it, Q1 runs the pump.
+            Inputs are momentary push buttons; the latch keeps Q1 on after I1 is released. "Run" adds the tank. */}
+        <div class="sheet sim-sheet">
+          <svg class="pump-svg" viewBox="0 0 600 300" role="img" aria-label={`${t(lang, 'tr.ap.2t')}: ${t(lang, 'tr.ap.2d')}`}>
+            <rect class="frame" x="6" y="6" width="588" height="288" rx="2"/>
+            <g class="w pw pw-i1"><path d="M156 100H232"/></g>
+            <g class="w pw pw-i2"><path d="M156 210H204V148H232"/></g>
+            <g class="w pw pw-q"><path d="M316 124H396"/></g>
+            <rect class="w blkbox pw-blk" x="232" y="76" width="84" height="96" rx="3"/>
+            <text x="274" y="134" text-anchor="middle" class="blk">RS</text>
+            <text class="tb" x="238" y="104">S</text><text class="tb" x="238" y="152">R</text>
+            <text class="tb" x="232" y="68">B001</text>
+            <text class="tb" x="162" y="130">Rem = off</text>
+            <circle class="term pin pin-1" cx="150" cy="100" r="6"/>
+            <text class="lbl lbl-g" x="24" y="94">I1</text><text class="lbl" x="24" y="110">{lbl('tr.io.min')}</text>
+            <circle class="term pin pin-2" cx="150" cy="210" r="6"/>
+            <text class="lbl lbl-g" x="24" y="204">I2</text><text class="lbl" x="24" y="220">{lbl('tr.io.max')}</text>
+            <circle class="term pout" cx="408" cy="124" r="12"/>
+            <text class="lbl lbl-g" x="392" y="158">Q1</text><text class="lbl" x="392" y="174">{lbl('tr.io.pump')}</text>
+            <!-- pipe from the pump into the tank, outlet below -->
+            <path class="pipe pipe-in" d="M420 124H452V44H508V62"/>
+            <path class="pipe pipe-out" d="M564 228H586"/>
+            <rect class="tank-water" x="486" y="150" width="80" height="88"/>
+            <rect class="tank" x="484" y="60" width="84" height="180" rx="3"/>
+            <path class="tank-mark" d="M568 88H580M568 202H580"/>
+            <text class="tb" x="572" y="82">I2</text><text class="tb" x="572" y="196">I1</text>
+            <g aria-hidden="true">
+              <path class="sflow pf pf-i1" d="M156 100H232"/>
+              <path class="sflow pf pf-i2" d="M156 210H204V148H232"/>
+              <path class="sflow pf pf-q" d="M316 124H396"/>
+              <path class="sflow pf pf-pipe" d="M420 124H452V44H508V62"/>
+              <path class="sflow pf pf-out" d="M564 228H586"/>
+            </g>
+          </svg>
+        </div>
+        <div class="pump-ctl" role="group" aria-label={t(lang, 'tr.pump.inputs')}>
+          <button type="button" class="pb" data-in="1" aria-pressed="false"><i></i><b>I1</b>{lbl('tr.io.min')}</button>
+          <button type="button" class="pb" data-in="2" aria-pressed="false"><i></i><b>I2</b>{lbl('tr.io.max')}</button>
+          <span class="pq" aria-live="polite" data-on={t(lang, 'tr.pump.on')} data-off={t(lang, 'tr.pump.off')}><i></i><b>Q1</b><span class="pq-txt">{t(lang, 'tr.pump.off')}</span></span>
+        </div>
+        </>
+        ) : (
+        <div class="sheet sim-sheet">
+          <svg viewBox="0 0 600 300" role="img" aria-label={`${t(lang, `tr.ap.${a.key}t`)}: ${t(lang, `tr.ap.${a.key}d`)}`}>
+            <rect class="frame" x="6" y="6" width="588" height="288" rx="2"/>
+            <g class="w sim-in">
+              <path d={a.g.wiresIn} />
+            </g>
+            <g class="w sim-mid">
+              <path d={a.g.chain} />
+              <path d={a.g.wiresOut} />
+            </g>
+            {a.g.bx.map((x, b) => (
+              <g>
+                <rect class="w blkbox" x={x} y={150 - 38} width="104" height="76" rx="3" />
+                {a.blocks[b].startsWith('tr.')
+                  ? <text x={x + 52} y={lbl(a.blocks[b]).includes(' ') ? 146 : 154} text-anchor="middle" class="blk small">{lbl(a.blocks[b]).split(' ').map((w, k) => <tspan x={x + 52} dy={k ? 16 : 0}>{w}</tspan>)}</text>
+                  : <text x={x + 52} y="158" text-anchor="middle" class="blk">{a.blocks[b]}</text>}
+                <text class="tb" x={x + 6} y={150 - 44}>B00{b + 1}</text>
+              </g>
+            ))}
+            {a.g.inY.map((y, n) => (
+              <g>
+                <circle class="term in" cx="150" cy={y} r="6" />
+                <text class="lbl lbl-g" x="24" y={y - 6}>I{n + 1}</text>
+                <text class="lbl" x="24" y={y + 10}>{lbl(a.inputs[n])}</text>
+              </g>
+            ))}
+            {a.g.outY.map((y, n) => (
+              <g>
+                <circle class:list={['term out', { act: a.on.includes(n) }]} cx="486" cy={y} r="12" />
+                <text class="lbl lbl-g" x="506" y={y - 4}>Q{n + 1}</text>
+                <text class="lbl" x="506" y={y + 12}>{lbl(a.outputs[n])}</text>
+              </g>
+            ))}
+            <g aria-hidden="true">
+              <path class="sflow" d={`${a.g.wiresIn}${a.g.chain}`} />
+              <path class="sflow out" d={a.g.wiresOut.split('M').filter(Boolean).filter((_, n) => a.on.includes(n)).map((s) => 'M' + s).join('')} />
+            </g>
+          </svg>
+        </div>
+        )}
+        <div class="sim-foot">
+          <p>{t(lang, `tr.ap.${a.key}d`)}</p>
+        </div>
+      </div>
+    ))}
+    <button type="button" class="btn btn-line sim-btn" aria-pressed="false">{t(lang, 'tr.ap.run')}</button>
+  </div>
+</div>
+
+<script is:inline>
+(() => {
+  const root = document.querySelector(".sim");
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  const btn = root.querySelector(".sim-btn");
+  const setRun = (on) => {
+    root.classList.toggle("running", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? root.dataset.stop : root.dataset.run;
+    root.dispatchEvent(new CustomEvent("simrun", { detail: on }));
+  };
+  const select = (tab) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    setRun(false);
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); select(next);
+    });
+  });
+  btn.addEventListener("click", () => setRun(!root.classList.contains("running")));
+
+  // ---- example 02: pump with RS latch (as programmed in LOGO!) ----
+  const svg = root.querySelector(".pump-svg");
+  if (!svg) return;
+  const ctl = root.querySelector(".pump-ctl"), pq = ctl.querySelector(".pq"), pqTxt = pq.querySelector(".pq-txt");
+  const water = svg.querySelector(".tank-water");
+  const TOP = 62, H = 176, LOW = 0.2, HIGH = 0.85, FILL = 0.16, DRAIN = 0.05;   // level 0..1, per second
+  const held = { 1: false, 2: false }, pulse = { 1: false, 2: false };
+  let q = false, level = 0.5, run = false, visible = true, raf = 0, last = 0;
+  const inp = (n) => held[n] || pulse[n];
+  function apply() {
+    // LOGO! RS block: S sets, R resets, reset has priority
+    q = (q || inp(1)) && !inp(2);
+    svg.classList.toggle("s-i1", inp(1));
+    svg.classList.toggle("s-i2", inp(2));
+    svg.classList.toggle("s-q", q);
+    ctl.querySelectorAll(".pb").forEach((b) => b.setAttribute("aria-pressed", String(inp(b.dataset.in))));
+    if (pq.classList.contains("on") !== q) { pq.classList.toggle("on", q); pqTxt.textContent = q ? pq.dataset.on : pq.dataset.off; }
+  }
+  const drawLevel = () => { const h = Math.round(level * H); water.setAttribute("y", TOP + H - h); water.setAttribute("height", h); };
+  function autoPress(n) {           // the level sensor "presses" the input for a moment
+    if (pulse[n]) return;
+    pulse[n] = true; apply();
+    setTimeout(() => { pulse[n] = false; apply(); }, 700);
+  }
+  function tick(t) {
+    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    level = Math.max(0.04, Math.min(0.97, level + ((q ? FILL : 0) - DRAIN) * dt));
+    if (!q && level <= LOW) autoPress(1);
+    if (q && level >= HIGH) autoPress(2);
+    drawLevel();
+    raf = run && visible && !document.hidden ? requestAnimationFrame(tick) : 0;
+  }
+  const loop = () => { if (run && visible && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
+  root.addEventListener("simrun", (e) => { run = e.detail; svg.classList.toggle("tank-on", run); loop(); });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; loop(); }).observe(svg);
+  document.addEventListener("visibilitychange", loop);
+  // momentary push buttons: pointer (mouse, touch, pen) and keyboard (Space / Enter held)
+  ctl.querySelectorAll(".pb").forEach((b) => {
+    const n = b.dataset.in, set = (v) => { if (held[n] !== v) { held[n] = v; apply(); } };
+    b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); set(true); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => b.addEventListener(ev, () => set(false)));
+    b.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); set(true); } });
+    b.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") set(false); });
+    b.addEventListener("blur", () => set(false));
+    b.addEventListener("click", (e) => e.preventDefault());
+  });
+  drawLevel(); apply();
+})();
+</script>

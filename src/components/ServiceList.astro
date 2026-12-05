@@ -1,0 +1,39 @@
+---
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<div class="svc">
+  <ul>
+          <li>
+            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M8 46V20L26 6l18 14v26Z"/><rect x="18" y="26" width="16" height="12"/><path d="M22 30h8M22 34h5"/></svg>
+            <h3>{t(lang,'svc.bms.t')}</h3>
+            <p>{t(lang,'svc.bms.d')}</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M8 46V22L26 8l18 14v24Z"/><path d="M8 34h6M20 34h3M29 34h3M38 34h6"/><circle cx="17" cy="34" r="3"/><circle cx="26" cy="34" r="3"/><circle cx="35" cy="34" r="3"/></svg>
+            <h3>{t(lang,'svc.knx.t')}</h3>
+            <p>{t(lang,'svc.knx.d')}</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="8" y="10" width="36" height="32" rx="2"/><path d="M8 20h36M14 28h4M14 34h4M24 28h14M24 34h14"/></svg>
+            <h3>{t(lang,'svc.plc.t')}</h3>
+            <p>{t(lang,'svc.plc.d')}</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M6 14h40" style="stroke-width:4"/><path d="M14 14v28M26 14v28M38 14v28M10 24l8 10M18 24l-8 10M22 24l8 10M30 24l-8 10M34 24l8 10M42 24l-8 10"/></svg>
+            <h3>{t(lang,'svc.lv.t')}</h3>
+            <p><span>{t(lang,'svc.lv.d')}</span> <span class="amp">6300 A</span></p>
+          </li>
+          <li>
+            <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="16" cy="12" r="3"/><circle cx="36" cy="12" r="3"/><circle cx="26" cy="38" r="3"/><path d="M26 35 17 15M26 41v7M16 4v5M36 4v5"/></svg>
+            <h3>{t(lang,'svc.ats.t')}</h3>
+            <p>{t(lang,'svc.ats.d')}</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4v18M12 22h28M12 30h28M26 30v18"/></svg>
+            <h3>{t(lang,'svc.pfc.t')}</h3>
+            <p>{t(lang,'svc.pfc.d')}</p>
+          </li>
+        </ul>
+</div>

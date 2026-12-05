@@ -1,0 +1,113 @@
+---
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+interface Props { lang: Lang; onScroll?: boolean; }
+const { lang, onScroll = false } = Astro.props;
+---
+<figure class:list={["sheet grid-on rise", { "on-scroll": onScroll }]} id="sheet" style="margin:0;--d:120ms"
+  data-src-grid={t(lang,'diag.srcGrid')} data-src-gen={t(lang,'diag.srcGen')}
+  data-fail={t(lang,'diag.fail')} data-restore={t(lang,'diag.restore')}>
+        <svg viewBox="0 0 560 460" role="img" aria-labelledby="diagT">
+          <title id="diagT">{t(lang,'diag.title')}</title>
+          <rect class="frame" x="6" y="6" width="548" height="448" rx="2"/>
+          <!-- source 1: transformer -->
+          <g class="s1 sym w">
+            <circle class="draw" pathLength="1" cx="150" cy="44" r="16"/>
+            <circle class="draw" pathLength="1" cx="150" cy="66" r="16"/>
+          </g>
+          <text class="lbl" x="176" y="50">{t(lang,'diag.grid')}</text>
+          <text class="lbl" x="176" y="66">10/0,4 kV</text>
+          <!-- source 2: generator -->
+          <g class="s2 sym w">
+            <circle class="draw" pathLength="1" cx="410" cy="56" r="20"/>
+          </g>
+          <text class="lbl" x="403" y="61" style="font-size:13px">G</text>
+          <text class="lbl" x="438" y="52">{t(lang,'diag.gen')}</text>
+          <text class="lbl" x="438" y="68">3~ 400 V</text>
+
+          <!-- feeds with breakers -->
+          <path class="w s1 draw d2" pathLength="1" d="M150 82V122M150 150V200H262"/>
+          <path class="w s1" d="M141 122l18 28M159 122l-18 28" style="stroke-width:1.6"/>
+          <text class="lbl" x="166" y="140">QF1</text>
+          <path class="w s2 draw d2" pathLength="1" d="M410 76V122M410 150V200H298"/>
+          <path class="w s2" d="M401 122l18 28M419 122l-18 28" style="stroke-width:1.6"/>
+          <text class="lbl" x="426" y="140">QF2</text>
+
+          <!-- ATS -->
+          <circle class="dot w s1" cx="262" cy="200" r="4"/>
+          <circle class="dot w s2" cx="298" cy="200" r="4"/>
+          <line id="blade" class="w live" x1="280" y1="262" x2="263" y2="206" style="stroke-width:3"/>
+          <circle class="dot w live" cx="280" cy="262" r="4"/>
+          <text class="lbl lbl-g" x="306" y="244">ATS</text>
+
+          <!-- busbar -->
+          <path class="w live draw d3" pathLength="1" d="M280 266V300"/>
+          <path class="w live bus draw d3" pathLength="1" d="M70 300H490"/>
+          <text class="lbl lbl-g" x="70" y="290">{t(lang,'diag.bus')}</text>
+
+          <!-- outgoing feeders -->
+          <g class="w live">
+            <path class="draw d4" pathLength="1" d="M110 300V372"/>
+            <path class="draw d4" pathLength="1" d="M180 300V372"/>
+            <path class="draw d4" pathLength="1" d="M250 300V372"/>
+            <path class="draw d4" pathLength="1" d="M350 300V346"/>
+            <path class="draw d4" pathLength="1" d="M450 300V334"/>
+          </g>
+          <g class="w live" style="stroke-width:1.6">
+            <path d="M103 322l14 20M117 322l-14 20M173 322l14 20M187 322l-14 20M243 322l14 20M257 322l-14 20"/>
+            <path d="M104 366l6 8 6-8M174 366l6 8 6-8M244 366l6 8 6-8"/>
+            <!-- PLC block -->
+            <rect x="322" y="346" width="56" height="32" rx="2"/>
+            <!-- capacitor bank -->
+            <path d="M434 334H466M434 344H466M450 344V362"/>
+          </g>
+          <text class="lbl" x="98" y="392">Q1</text>
+          <text class="lbl" x="168" y="392">Q2</text>
+          <text class="lbl" x="238" y="392">Q3</text>
+          <text class="lbl lbl-g" x="337" y="366">PLC</text>
+          <text class="lbl" x="420" y="380">{t(lang,'diag.comp')}</text>
+
+          <!-- current flow (decorative) -->
+          <g aria-hidden="true">
+            <path class="flow f1" d="M150 82V200H262"/>
+            <path class="flow f2" d="M410 76V200H298"/>
+            <path class="flow fl" d="M280 266V300M280 300H70M280 300H490M110 300V372M180 300V372M250 300V372M350 300V346M450 300V334"/>
+          </g>
+
+          <!-- title block -->
+          <g>
+            <path class="frame" d="M6 406H554M226 406V454M376 406V454M476 406V454"/>
+            <text class="tb" x="18" y="426">DARKO ENGINEERING</text>
+            <text class="tb" x="18" y="442">{t(lang,'diag.tb')}</text>
+            <text class="tb" x="238" y="426">=GRO +EA1</text>
+            <text class="tb" x="238" y="442">EPLAN Electric P8</text>
+            <text class="tb" x="388" y="426">In 6300 A</text>
+            <text class="tb" x="388" y="442">400/230 V</text>
+            <text class="tb" x="488" y="426">{t(lang,'diag.sheet')}</text>
+            <text class="tb" x="488" y="442">1/1</text>
+          </g>
+        </svg>
+        <figcaption class="ctl">
+          <span class="status" aria-live="polite"><span>{t(lang,'diag.supply')}</span> <b id="src">{t(lang,'diag.srcGrid')}</b></span>
+          <button class="btn btn-line" id="ats" type="button">{t(lang,'diag.fail')}</button>
+        </figcaption>
+      </figure>
+
+<script is:inline>
+(() => {
+  const sheet = document.getElementById("sheet");
+  if (!sheet) return;
+  const src = document.getElementById("src"), btn = document.getElementById("ats");
+  let onGen = false;
+  btn.addEventListener("click", () => {
+    onGen = !onGen;
+    sheet.classList.toggle("gen", onGen);
+    sheet.classList.toggle("grid-on", !onGen);
+    btn.textContent = onGen ? sheet.dataset.restore : sheet.dataset.fail;
+    src.classList.add("swap");
+    setTimeout(() => { src.textContent = onGen ? sheet.dataset.srcGen : sheet.dataset.srcGrid; src.classList.remove("swap"); }, 200);
+  });
+  // start the current flow once the diagram has drawn itself
+  if (!sheet.classList.contains("on-scroll")) setTimeout(() => sheet.classList.add("ready"), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1900);
+})();
+</script>

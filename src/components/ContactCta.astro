@@ -1,0 +1,30 @@
+---
+import Button from './Button.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+import { business, tel } from '../data/business';
+import Missing from './Missing.astro';
+interface Props { lang: Lang; title?: string; intro?: string; button?: string; buttonHash?: string; }
+const { lang } = Astro.props;
+const title = Astro.props.title ?? t(lang, 'ct.title');
+const intro = Astro.props.intro ?? t(lang, 'ct.intro');
+// Without a real e-mail or phone, the block always offers the contact page instead.
+const button = Astro.props.button ?? (!business.email && !business.phone ? t(lang, 'cta.send') : undefined);
+const buttonHash = Astro.props.buttonHash ?? '';
+---
+<div class="cta">
+  <div>
+    <h2 id="h-ct">{title}</h2>
+    <p class="intro">{intro}</p>
+    {button && <div class="actions" style="margin-top:28px"><Button href={href('contact', lang, lang, buttonHash)}>{button}</Button></div>}
+  </div>
+  {/* Only real contact details are shown; missing ones appear as placeholders in previews only. */}
+  <div class="contact-lines">
+    {business.email
+      ? <div><small>{t(lang, 'ct.mail')}</small><a href={`mailto:${business.email}`}>{business.email}</a></div>
+      : <Missing label={t(lang, 'ct.mail')} />}
+    {business.phone
+      ? <div><small>{t(lang, 'ct.phone')}</small><a href={`tel:${tel(business.phone)}`}>{business.phone}</a></div>
+      : <Missing label={t(lang, 'ct.phone')} />}
+  </div>
+</div>

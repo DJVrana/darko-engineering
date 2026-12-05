@@ -1,0 +1,13 @@
+---
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+interface Props { lang: Lang; items: { label: string; href?: string }[]; }
+const { lang, items } = Astro.props;
+---
+<nav class="crumbs rise" aria-label={t(lang, 'nav.crumbs')}>
+  <ol>
+    {items.map((i, n) => (
+      <li>{i.href && n < items.length - 1 ? <a href={i.href}>{i.label}</a> : <span aria-current="page">{i.label}</span>}</li>
+    ))}
+  </ol>
+</nav>

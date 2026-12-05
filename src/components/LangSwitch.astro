@@ -1,0 +1,12 @@
+---
+import { languages, langLabels, langNames, type Lang, type PageKey } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+interface Props { lang: Lang; page: PageKey; links?: Partial<Record<Lang, string>>; }
+const { lang, page, links } = Astro.props;
+---
+<nav class="lang" aria-label={t(lang, 'nav.lang')}>
+  {languages.map((l) => (
+    <a href={links?.[l] ?? href(page, l, lang)} hreflang={l} lang={l} title={langNames[l]}
+       aria-current={l === lang ? 'true' : undefined}>{langLabels[l]}</a>
+  ))}
+</nav>

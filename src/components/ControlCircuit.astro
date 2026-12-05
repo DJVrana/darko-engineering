@@ -1,0 +1,86 @@
+---
+import SheetGlow from './ambient/SheetGlow.astro';
+// EPLAN-style control circuit sheet: start/stop with self-holding contact.
+// Draws itself when scrolled into view, then current flows and the lamp lights.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<figure class="sheet sheet-cc on-scroll amb-host" style="margin:0">
+  <svg viewBox="0 0 560 460" role="img" aria-labelledby="ccT">
+    <title id="ccT">{t(lang, 'srv.cc.title')}</title>
+    <rect class="frame" x="6" y="6" width="548" height="448" rx="2"/>
+    <!-- column ruler like an EPLAN sheet -->
+    <g class="tb" aria-hidden="true">
+      <text x="70" y="24">1</text><text x="170" y="24">2</text><text x="270" y="24">3</text><text x="370" y="24">4</text><text x="470" y="24">5</text>
+    </g>
+    <path class="frame" d="M6 32H554M120 6V32M220 6V32M320 6V32M420 6V32"/>
+
+    <!-- rails -->
+    <path class="w live draw" pathLength="1" d="M40 60H520"/>
+    <path class="w live draw" pathLength="1" d="M40 360H520"/>
+    <text class="lbl lbl-g" x="40" y="52">L1</text>
+    <text class="lbl lbl-g" x="40" y="378">N</text>
+
+    <!-- path 1: F1, S1 (stop, NC), S2 (start, NO) parallel K1 13-14, K1 coil -->
+    <g class="w live">
+      <path class="draw d2" pathLength="1" d="M140 60V84M140 112V134M140 172V196M140 196V214M140 252V270H230V252M230 214V196H140M140 270V292M140 324V360"/>
+      <!-- F1 fuse -->
+      <rect class="draw d2" pathLength="1" x="132" y="84" width="16" height="28"/>
+      <!-- S1 stop NC -->
+      <path class="draw d3" pathLength="1" d="M140 134h14M140 172L156 138M148 155H118M118 149v12"/>
+      <!-- S2 start NO -->
+      <path class="draw d3" pathLength="1" d="M140 252L128 216M134 234H114M114 228v12"/>
+      <!-- K1 13-14 NO self-holding -->
+      <path class="draw d3" pathLength="1" d="M230 252L218 216"/>
+      <!-- K1 coil -->
+      <rect class="draw d4" pathLength="1" x="122" y="292" width="36" height="32"/>
+    </g>
+    <text class="lbl" x="158" y="102">-F1</text>
+    <text class="lbl" x="160" y="158">-S1</text><text class="lbl" x="60" y="158">{t(lang, 'srv.cc.stop')}</text>
+    <text class="lbl" x="160" y="238">-S2</text><text class="lbl" x="60" y="238">{t(lang, 'srv.cc.start')}</text>
+    <text class="lbl" x="244" y="238">-K1</text><text class="tb" x="244" y="254">13–14</text>
+    <text class="lbl lbl-g" x="168" y="312">-K1</text><text class="tb" x="168" y="326">A1–A2</text>
+
+    <!-- path 2: K1 23-24 NO, H1 lamp -->
+    <g class="w live">
+      <path class="draw d2" pathLength="1" d="M370 60V196M370 252V290M370 330V360"/>
+      <path class="draw d3" pathLength="1" d="M370 196V214M370 252L358 216"/>
+      <circle class="draw d4 lamp" pathLength="1" cx="370" cy="310" r="20"/>
+      <path class="draw d4" pathLength="1" d="M356 296l28 28M384 296l-28 28"/>
+    </g>
+    <text class="lbl" x="384" y="238">-K1</text><text class="tb" x="384" y="254">23–24</text>
+    <text class="lbl" x="400" y="306">-H1</text><text class="lbl" x="400" y="320">{t(lang, 'srv.cc.lamp')}</text>
+
+    <!-- contact mirror under the coil -->
+    <g class="tb" aria-hidden="true">
+      <text x="116" y="384">13 14 /1.3</text>
+      <text x="116" y="398">23 24 /1.4</text>
+    </g>
+
+    <!-- current flow (decorative) -->
+    <g aria-hidden="true">
+      <path class="flow fl" d="M140 60V196M140 196V270M230 196V270M140 270V360M370 60V360"/>
+    </g>
+
+    <!-- title block -->
+    <path class="frame" d="M6 406H554M226 406V454M376 406V454M476 406V454"/>
+    <text class="tb" x="18" y="426">DARKO ENGINEERING</text>
+    <text class="tb" x="18" y="442">{t(lang, 'srv.cc.sheet')}</text>
+    <text class="tb" x="238" y="426">=EA1 +UO</text>
+    <text class="tb" x="238" y="442">EPLAN Electric P8</text>
+    <text class="tb" x="388" y="426">230 V AC</text>
+    <text class="tb" x="388" y="442">50 Hz</text>
+    <text class="tb" x="488" y="426">{t(lang, 'diag.sheet')}</text>
+    <text class="tb" x="488" y="442">1</text>
+  </svg>
+  <SheetGlow w={560} h={460} cycle={26} start={4} items={[
+  { k: 'dot', x: 134, y: 234, on: 0, off: 1.6 },
+  { k: 'box', x: 122, y: 292, w: 36, h: 32, on: 0.5, off: 10.6 },
+  { k: 'dot', x: 224, y: 234, on: 0.9, off: 10.6 },
+  { k: 'dot', x: 364, y: 234, on: 0.9, off: 10.6 },
+  { k: 'lamp', x: 370, y: 310, r: 30, on: 1.3, off: 10.6 },
+  { k: 'ring', x: 370, y: 310, r: 20, on: 1.3, off: 10.6 },
+  { k: 'dot', x: 148, y: 155, on: 9.8, off: 10.8 },
+]} />
+</figure>

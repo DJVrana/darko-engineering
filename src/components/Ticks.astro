@@ -1,0 +1,6 @@
+---
+// List with a terminal-point marker, used for service scopes.
+interface Props { items: string[]; class?: string; }
+const { items, class: extra = '' } = Astro.props;
+---
+<ul class:list={['ticks', extra]}>{items.map((i) => <li>{i}</li>)}</ul>

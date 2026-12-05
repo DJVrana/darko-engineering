@@ -1,0 +1,78 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import Ticks from '../components/Ticks.astro';
+import TeamProfile from '../components/TeamProfile.astro';
+import TechRail from '../components/TechRail.astro';
+import Timeline from '../components/Timeline.astro';
+import MarketsDiagram from '../components/MarketsDiagram.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContactCta from '../components/ContactCta.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+import { team } from '../data/team';
+
+const { lang } = Astro.props as { lang: Lang };
+const areas = [1, 2, 3, 4, 5, 6, 7].map((n) => t(lang, `ab.who.i${n}`));
+const steps = [1, 2, 3, 4, 5].map((n) => ({ title: t(lang, `ab.how.${n}t`), text: t(lang, `ab.how.${n}d`) }));
+---
+<PageHeader lang={lang} page="about" title={t(lang, 'ab.title')} lead={t(lang, 'ab.lead')} amb="meet" />
+
+<!-- 2. Who we are -->
+<section class="ab-who" aria-labelledby="h-who">
+  <div class="wrap">
+    <div>
+      <h2 id="h-who">{t(lang, 'ab.who.title')}</h2>
+      <p class="statement">{t(lang, 'ab.who.p1')}</p>
+    </div>
+    <div>
+      <h3 class="list-head">{t(lang, 'ab.who.list')}</h3>
+      <Ticks items={areas} />
+      <a class="more" href={href('services', lang, lang)}>{t(lang, 'ab.who.more')}</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Team -->
+<section class="ab-team" aria-labelledby="h-team" data-amb="team">
+  <div class="wrap">
+    <SectionHeading id="h-team" title={t(lang, 'ab.team.title')} intro={t(lang, 'ab.team.intro')} />
+    <div class="people">
+      {team.map((m, i) => <TeamProfile lang={lang} member={m} index={i} />)}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Technologies -->
+<section aria-labelledby="h-tech" data-amb="rail">
+  <div class="wrap">
+    <SectionHeading id="h-tech" title={t(lang, 'ab.tech.title')} intro={t(lang, 'ab.tech.intro')} />
+    <TechRail lang={lang} />
+  </div>
+</section>
+
+<!-- 5. How we work -->
+<section class="ab-how" aria-labelledby="h-how">
+  <div class="wrap">
+    <SectionHeading id="h-how" title={t(lang, 'ab.how.title')} intro={t(lang, 'ab.how.intro')} />
+    <Timeline steps={steps} />
+  </div>
+</section>
+
+<!-- 6. European collaboration -->
+<section aria-labelledby="h-eu">
+  <div class="wrap sv-split">
+    <div>
+      <h2 id="h-eu">{t(lang, 'ab.eu.title')}</h2>
+      <p class="intro">{t(lang, 'ab.eu.p1')}</p>
+      <p class="intro">{t(lang, 'ab.eu.p2')}</p>
+    </div>
+    <MarketsDiagram lang={lang} />
+  </div>
+</section>
+
+<!-- 7. Contact -->
+<section id="kontakt" class="tight" aria-labelledby="h-ct">
+  <div class="wrap">
+    <ContactCta lang={lang} title={t(lang, 'ab.ct.title')} intro={t(lang, 'ab.ct.intro')} button={t(lang, 'ab.ct.btn')} />
+  </div>
+</section>

@@ -1,0 +1,25 @@
+---
+import { navOrder, type Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const keys = [...navOrder, 'contact'] as const;
+const year = new Date().getFullYear(); // set at build time
+---
+<footer>
+  <div class="wrap">
+    <span>© {year} Darko Engineering</span>
+    <nav aria-label={t(lang, 'ft.nav')}>
+      <ul class="ft-nav">
+        {keys.map((k) => <li><a href={href(k, lang, lang)}>{t(lang, `nav.${k}`)}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label={t(lang, 'ft.legal')}>
+      <ul class="ft-nav ft-legal">
+        <li><a href={href('imprint', lang, lang)}>{t(lang, 'nav.imprint')}</a></li>
+        <li><a href={href('privacy', lang, lang)}>{t(lang, 'nav.privacy')}</a></li>
+      </ul>
+    </nav>
+    <span>{t(lang, 'ft.tag')}</span>
+  </div>
+</footer>

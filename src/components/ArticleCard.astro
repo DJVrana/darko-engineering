@@ -1,0 +1,36 @@
+---
+// Article card styled as a document sheet.
+import { Image } from 'astro:assets';
+import type { Lang } from '../i18n/config';
+import { t, itemHref } from '../i18n/utils';
+import { articleSlug, readingTime, type Article } from '../data/blog';
+interface Props { lang: Lang; article: Article; no: string; }
+const { lang, article, no } = Astro.props;
+const txt = article.texts[lang]!;
+const m = article.meta;
+const url = itemHref('blog', articleSlug(article, lang), lang, lang);
+const date = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(m.published);
+const mins = readingTime(txt.body);
+const catLabel = t(lang, `bl.cat.${m.category}`);
+const search = [txt.data.title, txt.data.description, catLabel, ...txt.data.keywords].join(' ').toLowerCase();
+---
+<li class="pcard acard" data-cat={m.category} data-search={search}>
+  <a class="pcard-link" href={url} aria-label={`${t(lang, 'bl.read')}: ${txt.data.title}`}></a>
+  <div class="pcard-img">
+    {m.cover
+      ? <Image src={m.cover} alt="" width={720} height={450} />
+      : <div class="pcard-ph acard-ph" aria-hidden="true"><span class="docno">{no}</span><span>{catLabel}</span></div>}
+    <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
+    {m.example && <span class="dev-badge">{t(lang, 'bl.dev.badge')}</span>}
+  </div>
+  <div class="pcard-body">
+    <span class="pcard-cat">{catLabel}</span>
+    <h3>{txt.data.title}</h3>
+    <p>{txt.data.description}</p>
+  </div>
+  <div class="pcard-tb">
+    <span>{no}</span>
+    <span><time datetime={m.published.toISOString().slice(0, 10)}>{date}</time> · {t(lang, 'bl.min').replace('{n}', String(mins))}</span>
+    <span class="go">{t(lang, 'bl.read')}</span>
+  </div>
+</li>

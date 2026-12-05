@@ -1,0 +1,48 @@
+---
+import SheetGlow from './ambient/SheetGlow.astro';
+// Single-line style diagram: the company as the supply, the four markets as feeders.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+const markets = [
+  { code: 'DE', key: 'ab.eu.de', x: 95 },
+  { code: 'AT', key: 'ab.eu.at', x: 205 },
+  { code: 'CH', key: 'ab.eu.ch', x: 315 },
+  { code: 'HR', key: 'ab.eu.hr', x: 425 },
+];
+---
+<figure class="sheet sheet-eu on-scroll amb-host" style="margin:0">
+  <svg viewBox="0 0 520 330" role="img" aria-labelledby="euT">
+    <title id="euT">{t(lang, 'ab.eu.diag')}</title>
+    <rect class="frame" x="6" y="6" width="508" height="318" rx="2"/>
+    <g class="w live">
+      <rect class="draw" pathLength="1" x="160" y="34" width="200" height="46" rx="3"/>
+      <path class="draw d2" pathLength="1" d="M260 80V140"/>
+      <path class="draw d3 bus" pathLength="1" d="M60 140H460"/>
+      {markets.map((m) => <path class="draw d4" pathLength="1" d={`M${m.x} 140V214`} />)}
+      {markets.map((m) => <circle class="draw d4 dot" pathLength="1" cx={m.x} cy="222" r="8" />)}
+    </g>
+    <text class="lbl lbl-g" x="260" y="62" text-anchor="middle" style="font-size:13px">DARKO ENGINEERING</text>
+    {markets.map((m) => (
+      <>
+        <text x={m.x} y="262" text-anchor="middle" class="eu-code">{m.code}</text>
+        <text x={m.x} y="284" text-anchor="middle" class="lbl">{t(lang, m.key)}</text>
+      </>
+    ))}
+    <g aria-hidden="true">
+      <path class="flow fl" d={`M260 80V140M260 140H60M260 140H460${markets.map((m) => `M${m.x} 140V214`).join('')}`} />
+    </g>
+  </svg>
+  <SheetGlow w={520} h={330} cycle={28} start={4} items={[
+  { k: 'box', x: 160, y: 34, w: 200, h: 46, on: 0, off: 8 },
+  { k: 'dot', x: 260, y: 140, on: 0.8, off: 8 },
+  { k: 'ring', x: 205, y: 222, r: 8, on: 1.6, off: 8 },
+  { k: 'lamp', x: 205, y: 222, r: 22, on: 1.6, off: 8 },
+  { k: 'ring', x: 315, y: 222, r: 8, on: 1.6, off: 8 },
+  { k: 'lamp', x: 315, y: 222, r: 22, on: 1.6, off: 8 },
+  { k: 'ring', x: 95, y: 222, r: 8, on: 2.3, off: 8 },
+  { k: 'lamp', x: 95, y: 222, r: 22, on: 2.3, off: 8 },
+  { k: 'ring', x: 425, y: 222, r: 8, on: 2.3, off: 8 },
+  { k: 'lamp', x: 425, y: 222, r: 22, on: 2.3, off: 8 },
+]} />
+</figure>

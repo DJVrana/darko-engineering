@@ -1,0 +1,46 @@
+---
+import SheetGlow from './ambient/SheetGlow.astro';
+// A project documentation set: three drawing sheets with title blocks, drawn on scroll.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<figure class="sheet sheet-docs on-scroll amb-host" style="margin:0">
+  <svg viewBox="0 0 520 320" role="img" aria-labelledby="dsT">
+    <title id="dsT">{t(lang, 'pr.art')}</title>
+    <!-- back sheets -->
+    <g class="w" style="stroke:#33445F">
+      <rect class="draw" pathLength="1" x="96" y="24" width="390" height="236" rx="2"/>
+      <rect class="draw d2" pathLength="1" x="70" y="44" width="390" height="236" rx="2"/>
+    </g>
+    <rect x="44" y="64" width="390" height="236" rx="2" fill="#0B1322"/>
+    <g class="w live">
+      <rect class="draw d2" pathLength="1" x="44" y="64" width="390" height="236" rx="2" style="stroke:#3A4D6B"/>
+      <!-- schematic on the front sheet -->
+      <path class="draw d3" pathLength="1" d="M70 96H408M70 226H408"/>
+      <path class="draw d3" pathLength="1" d="M130 96v26M130 150v20M120 122h20v28h-20Z"/>
+      <path class="draw d4" pathLength="1" d="M130 170v56M210 96v40M210 168v58M210 168l-10-30"/>
+      <path class="draw d4" pathLength="1" d="M300 96v52M300 176v50"/>
+      <circle class="draw d4" pathLength="1" cx="300" cy="162" r="14"/>
+      <path class="draw d4" pathLength="1" d="M290 152l20 20M310 152l-20 20"/>
+      <path class="draw d4" pathLength="1" d="M370 96v40M362 136h16M362 146h16M370 146v80"/>
+    </g>
+    <path class="frame" d="M44 250H434M204 250V300M324 250V300M384 250V300" style="stroke:#3A4D6B"/>
+    <text class="tb" x="54" y="270">DARKO ENGINEERING</text>
+    <text class="tb" x="54" y="288">=PRJ +EA1</text>
+    <text class="tb" x="214" y="270">EPLAN Electric P8</text>
+    <text class="tb" x="334" y="270">{t(lang, 'diag.sheet')}</text>
+    <text class="tb" x="334" y="288">3/3</text>
+    <text class="tb" x="394" y="270">Rev.</text>
+    <text class="tb" x="394" y="288">A</text>
+    <text class="tb" x="106" y="40">1/3</text><text class="tb" x="80" y="60">2/3</text>
+  </svg>
+  <SheetGlow w={520} h={320} cycle={30} start={5} items={[
+  { k: 'seg', x: 96, y: 24, w: 390, on: 0, off: 2.2 },
+  { k: 'vseg', x: 486, y: 24, h: 236, on: 0, off: 2.2 },
+  { k: 'seg', x: 70, y: 44, w: 390, on: 1.8, off: 4 },
+  { k: 'vseg', x: 460, y: 44, h: 236, on: 1.8, off: 4 },
+  { k: 'box', x: 44, y: 64, w: 390, h: 236, on: 3.6, off: 6.8 },
+  { k: 'box', x: 324, y: 250, w: 60, h: 50, on: 4.4, off: 6.8 },
+]} />
+</figure>

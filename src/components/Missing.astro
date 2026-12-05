@@ -1,0 +1,7 @@
+---
+// Marks a missing business detail. Visible in preview builds only; renders nothing in production.
+import { isPreviewBuild } from '../data/business';
+interface Props { label: string; }
+const { label } = Astro.props;
+---
+{isPreviewBuild && <span class="ph-field" title="Missing information (preview only)">[{label}]</span>}

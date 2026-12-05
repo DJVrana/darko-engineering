@@ -1,0 +1,134 @@
+---
+// Legal notice (imprint) and privacy policy, HR / DE / EN.
+// Until the text is marked as reviewed in business.ts:
+//   production builds show only an "in preparation" notice (and the page is noindex),
+//   preview builds show the full draft with missing data and review notes marked.
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Missing from '../components/Missing.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+import { business, isPreviewBuild, tel } from '../data/business';
+import { site } from '../data/site';
+import { imprintLabels, imprintReview, privacyText, tokenLabels, legalUi, type Block } from '../data/legal';
+
+interface Props { lang: Lang; kind: 'imprint' | 'privacy'; }
+const { lang, kind } = Astro.props;
+const page = kind;
+const b = business;
+const ui = legalUi[lang];
+const L = imprintLabels[lang];
+const reviewed = kind === 'imprint' ? b.legal.imprintReviewed : b.legal.privacyReviewed;
+const showDraft = reviewed || isPreviewBuild;
+
+const countryNames: Record<string, Record<Lang, string>> = {
+  HR: { hr: 'Hrvatska', de: 'Kroatien', en: 'Croatia' }, DE: { hr: 'Njemačka', de: 'Deutschland', en: 'Germany' },
+  AT: { hr: 'Austrija', de: 'Österreich', en: 'Austria' }, CH: { hr: 'Švicarska', de: 'Schweiz', en: 'Switzerland' },
+  SI: { hr: 'Slovenija', de: 'Slowenien', en: 'Slovenia' },
+};
+const country = b.country && countryNames[b.country] ? countryNames[b.country][lang] : null;
+const a = b.address;
+const address = a.street && a.postalCode && a.city ? `${a.street}, ${a.postalCode} ${a.city}${country ? `, ${country}` : ''}` : null;
+// Supervisory authority: only stated where the country of establishment is known.
+const authority = b.country === 'HR'
+  ? { hr: 'Agencija za zaštitu osobnih podataka (AZOP), azop.hr', de: 'die kroatische Datenschutzbehörde Agencija za zaštitu osobnih podataka (AZOP), azop.hr', en: 'the Croatian Personal Data Protection Agency (AZOP), azop.hr' }[lang]
+  : null;
+
+const tokens: Record<string, string | null> = {
+  legalName: b.legalName, address, email: b.email, phone: b.phone, dpo: typeof b.dpo === 'string' ? b.dpo : null,
+  hosting: b.hosting.provider, hostingLocation: b.hosting.location, emailProvider: b.emailProvider,
+  transfers: null, retention: null, authority, version: b.legal.version, maxMB: String(site.maxUploadMB),
+};
+// Split text into plain parts and {{tokens}}.
+const parts = (text: string) => text.split(/(\{\{\w+\}\})/).filter(Boolean).map((p) => {
+  const m = p.match(/^\{\{(\w+)\}\}$/);
+  return m ? { token: m[1], value: tokens[m[1]] } : { text: p };
+});
+const keep = (bl: Block) => {
+  if (typeof bl === 'object' && 'review' in bl) return isPreviewBuild;
+  if (typeof bl === 'object' && 'if' in bl) return bl.if === 'dpo' ? b.dpo !== false : b.dpo === false;
+  return true;
+};
+const sections = privacyText[lang].map((s) => ({ ...s, blocks: s.blocks.filter(keep) }));
+
+const rows: { label: string; value: string | null; skip?: boolean }[][] = [
+  [{ label: L.legalName, value: b.legalName }, { label: L.legalForm, value: b.legalForm }, { label: L.address, value: address }],
+  [{ label: L.email, value: b.email }, { label: L.phone, value: b.phone }],
+  [{ label: L.register, value: b.register.name }, { label: L.registerNo, value: b.register.number }, { label: L.taxId, value: b.taxId },
+   { label: L.vatId, value: typeof b.vatId === 'string' ? b.vatId : null, skip: b.vatId === false }],
+  [{ label: L.representatives, value: b.representatives }, { label: L.shareCapital, value: typeof b.shareCapital === 'string' ? b.shareCapital : null, skip: b.shareCapital === false }],
+];
+const groups = [L.provider, L.contact, L.register, L.representatives];
+const prof = b.profession;
+---
+<section class="page-head static" aria-labelledby="h1">
+  <div class="wrap">
+    <Breadcrumbs lang={lang} items={[{ label: t(lang, 'nav.home'), href: href('home', lang, lang) }, { label: t(lang, `nav.${page}`) }]} />
+    <h1 id="h1">{t(lang, `page.${page}.title`)}</h1>
+    <p class="lead">{t(lang, `page.${page}.lead`)}</p>
+  </div>
+</section>
+
+<section class="legal-sec">
+  <div class="wrap">
+    <div class="legal-doc prose">
+      {!reviewed && !isPreviewBuild && (
+        <div class="legal-note" role="note">
+          <strong>{ui.prepTitle}</strong>
+          <p>{kind === 'imprint' ? ui.prepImprint : ui.prepPrivacy}</p>
+        </div>
+      )}
+      {!reviewed && isPreviewBuild && (
+        <div class="legal-note draft" role="note">
+          <strong>{ui.draftTitle}</strong>
+          <p>{ui.draftText}</p>
+        </div>
+      )}
+
+      {showDraft && kind === 'imprint' && (
+        <>
+          {rows.map((row, i) => (
+            <>
+              <h2>{groups[i]}</h2>
+              <dl class="legal-dl">
+                {row.filter((r) => !r.skip && (r.value || isPreviewBuild)).map((r) => (
+                  <div>
+                    <dt>{r.label}</dt>
+                    <dd>{r.value
+                      ? (r.label === L.email ? <a href={`mailto:${r.value}`}>{r.value}</a> : r.label === L.phone ? <a href={`tel:${tel(r.value)}`}>{r.value}</a> : r.value)
+                      : <Missing label={r.label} />}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ))}
+          {prof !== false && (prof || isPreviewBuild) && (
+            <>
+              <h2>{L.profession}</h2>
+              <dl class="legal-dl">
+                <div><dt>{L.profTitle}</dt><dd>{prof ? prof.title : <Missing label={L.profTitle} />}</dd></div>
+                <div><dt>{L.chamber}</dt><dd>{prof ? prof.chamber : <Missing label={L.chamber} />}</dd></div>
+                <div><dt>{L.grantedIn}</dt><dd>{prof ? prof.country : <Missing label={L.grantedIn} />}</dd></div>
+              </dl>
+            </>
+          )}
+          {isPreviewBuild && imprintReview[lang].map((bl) => typeof bl === 'object' && 'review' in bl && (
+            <p class="review"><span>{ui.reviewLabel}</span>{bl.review}</p>
+          ))}
+          {b.legal.version && <p class="legal-version">{ui.version}: {b.legal.version}</p>}
+        </>
+      )}
+
+      {showDraft && kind === 'privacy' && sections.map((s) => (
+        <>
+          <h2>{s.h}</h2>
+          {s.blocks.map((bl) =>
+            typeof bl === 'object' && 'review' in bl ? <p class="review"><span>{ui.reviewLabel}</span>{bl.review}</p>
+            : typeof bl === 'object' && 'list' in bl ? <ul>{bl.list.map((li) => <li>{li}</li>)}</ul>
+            : <p>{parts(typeof bl === 'string' ? bl : bl.text).map((p) => 'text' in p ? p.text
+                : p.value ? p.value : <Missing label={tokenLabels[lang][p.token!] ?? p.token!} />)}</p>
+          )}
+        </>
+      ))}
+    </div>
+  </div>
+</section>

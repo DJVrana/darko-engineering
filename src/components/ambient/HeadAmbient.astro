@@ -1,0 +1,9 @@
+---
+// Page-header ambience on the drafting grid. variant: 'bus' (Services), 'meet' (About),
+// 'glim-a' (Projects), 'glim-b' (Blog), 'glim-c' (Contact, plus one slow pulse along the
+// header's bottom rule). Built and animated by AmbientRuntime.
+interface Props { variant: 'bus' | 'meet' | 'glim-a' | 'glim-b' | 'glim-c' }
+const { variant } = Astro.props;
+---
+<div class="amb amb-head" data-gs={variant} aria-hidden="true"></div>
+{variant === 'glim-c' && <div class="amb amb-rule" aria-hidden="true"><i></i></div>}

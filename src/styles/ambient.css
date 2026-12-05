@@ -1,0 +1,213 @@
+/* ============================================================================
+   Ambient system: very quiet background activity, as if the site were a live circuit.
+   - Opt-in per section with data-amb="<variant>"; nothing changes elsewhere.
+   - Only transform and opacity are animated (composited: no layout, no repaint).
+   - Paused while the section is off screen (.amb-run is set by the observer in BaseLayout).
+   - Weaker on small screens; completely off with prefers-reduced-motion.
+   ============================================================================ */
+
+[data-amb]{position:relative;overflow-x:clip}
+[data-amb]>.wrap{position:relative;z-index:1}
+.amb{position:absolute;inset:0;z-index:0;pointer-events:none}
+.amb i{position:absolute;display:block;font-style:normal}
+
+/* paused off screen */
+[data-amb]:not(.amb-run) .amb *,
+[data-amb]:not(.amb-run) .amb *::after,
+[data-amb]:not(.amb-run) .svc li::after,
+[data-amb]:not(.amb-run) .cta::before{animation-play-state:paused}
+
+/* ---------- hero: signal on the drafting grid (animated by HeroSignal.astro) ---------- */
+.amb-hero{overflow:hidden;opacity:.9}
+.amb-trace{background:rgba(227,169,59,.06)}
+.amb-trace[data-t="a"],.amb-trace[data-t="c"]{height:1px}
+.amb-trace[data-t="b"]{width:1px}
+.amb-node{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#FFE2A0;box-shadow:0 0 0 3px rgba(227,169,59,.10);opacity:0}
+.amb-term{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1px solid rgba(227,169,59,.75);background:var(--ink);opacity:0}
+.amb-dot{left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,#FFE9B8 0 1.6px,rgba(227,169,59,.5) 2.4px,rgba(227,169,59,.12) 4px,rgba(227,169,59,0) 7px)}
+.amb-vline{top:0;width:1px;opacity:0;transform-origin:50% 100%;
+  background:linear-gradient(to top,rgba(227,169,59,.32),rgba(227,169,59,.10) 55%,rgba(227,169,59,0))}
+.amb-light{right:-160px;top:-140px;width:680px;height:680px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(227,169,59,.07),rgba(227,169,59,.025) 55%,rgba(227,169,59,0));
+  animation:amb-drift 42s ease-in-out infinite alternate;will-change:transform}
+@keyframes amb-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-70px,50px,0)}}
+
+/* ---------- service rows: current gleams along one divider at a time ---------- */
+[data-amb="rows"] .svc li{position:relative}
+[data-amb="rows"] .svc li::after{content:"";position:absolute;left:0;bottom:-1px;width:14%;height:1px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.7) 65%,rgba(227,169,59,0));
+  animation:amb-rule 75s linear infinite}
+[data-amb="rows"] .svc li:nth-child(1)::after{animation-delay:2s}
+[data-amb="rows"] .svc li:nth-child(2)::after{animation-delay:14.5s}
+[data-amb="rows"] .svc li:nth-child(3)::after{animation-delay:27s}
+[data-amb="rows"] .svc li:nth-child(4)::after{animation-delay:39.5s}
+[data-amb="rows"] .svc li:nth-child(5)::after{animation-delay:52s}
+[data-amb="rows"] .svc li:nth-child(6)::after{animation-delay:64.5s}
+/* 14 % wide gleam travels the full row: 0 -> 614 % of its own width (stays inside the row) */
+@keyframes amb-rule{
+  0%{opacity:0;transform:translateX(0)} 1.5%{opacity:1}
+  10.5%{opacity:1} 12%{opacity:0;transform:translateX(614%)} 100%{opacity:0;transform:translateX(614%)}}
+
+/* ---------- documentation: drawing-frame zones, one highlighted now and then ---------- */
+.amb-zones .zn-ticks{left:0;right:0;height:6px;
+  background:repeating-linear-gradient(90deg,rgba(74,91,118,.55) 0 1px,transparent 1px 8.3333%)}
+.amb-zones .zn-top{top:0}
+.amb-zones .zn-bot{bottom:0}
+.amb-zones .zn-mark{width:8.3333%;height:2px;opacity:0;
+  background:linear-gradient(90deg,rgba(227,169,59,0),rgba(227,169,59,.55),rgba(227,169,59,0));
+  animation:amb-zone 40s linear infinite}
+.amb-zones .zn-mark[data-z="1"]{left:16.6667%;animation-delay:4s}
+.amb-zones .zn-mark[data-z="2"]{left:58.3333%;animation-delay:16s}
+.amb-zones .zn-mark[data-z="3"]{left:83.3333%;animation-delay:26s}
+.amb-zones .zn-mark[data-z="4"]{left:33.3333%;animation-delay:36s}
+/* each marker: in 1.2 s, hold 2.4 s, out 1.2 s, then rests for the rest of the 40 s cycle */
+@keyframes amb-zone{0%{opacity:0} 3%{opacity:1} 9%{opacity:1} 12%{opacity:0} 100%{opacity:0}}
+
+/* ---------- smart relays: a small function-block network in the column gap ---------- */
+.relays{position:relative}
+.amb-logic{left:calc(56px + (100% - 168px) * 1.2 / 2.2);right:auto;width:56px;top:56px;bottom:56px;inset-inline-end:auto}
+.amb-logic .lg-in,.amb-logic .lg-out{width:9px;overflow:hidden;
+  background:linear-gradient(90deg,transparent 4px,rgba(74,91,118,.55) 4px 5px,transparent 5px)}
+.amb-logic .lg-in{top:0;height:calc(50% - 18px)}
+.amb-logic .lg-i1{left:17px}
+.amb-logic .lg-i2{left:30px}
+.amb-logic .lg-out{left:23.5px;top:calc(50% + 18px);bottom:13px}
+/* conductor energises top to bottom (scaleY: composited, no repaint) */
+.amb-logic b{position:absolute;left:0;top:0;width:9px;height:100%;opacity:0;transform:scaleY(0);transform-origin:50% 0;will-change:transform,opacity;
+  background:linear-gradient(90deg,transparent 4px,rgba(255,226,160,.75) 4px 5px,transparent 5px)}
+.amb-logic .lg-i1 b{animation:amb-lin 18s linear infinite}
+.amb-logic .lg-i2 b{animation:amb-lin 18s linear infinite .9s}
+.amb-logic .lg-out b{animation:amb-lout 18s linear infinite}
+.amb-logic .lg-blk{left:14px;width:28px;top:calc(50% - 18px);height:36px;border:1px solid rgba(74,91,118,.6);border-radius:2px;
+  display:flex;align-items:center;justify-content:center}
+.amb-logic .lg-blk span{font:500 10px/1 "IBM Plex Mono",monospace;color:rgba(154,168,189,.45)}
+.amb-logic .lg-blk em{position:absolute;inset:-1px;border:1px solid rgba(227,169,59,.6);border-radius:2px;opacity:0;animation:amb-lblk 18s linear infinite}
+.amb-logic .lg-q{left:23.5px;bottom:2px;width:9px;height:9px;border-radius:50%;border:1px solid rgba(74,91,118,.7)}
+.amb-logic .lg-q::after{content:"";position:absolute;inset:1px;border-radius:50%;background:rgba(227,169,59,.75);opacity:0;animation:amb-lq 18s linear infinite}
+@keyframes amb-lin{0%{opacity:1;transform:scaleY(0)} 13%{opacity:1;transform:scaleY(1)} 22%{opacity:0;transform:scaleY(1)} 100%{opacity:0;transform:scaleY(1)}}
+@keyframes amb-lblk{0%,17%{opacity:0} 20%{opacity:1} 31%{opacity:1} 38%{opacity:0} 100%{opacity:0}}
+@keyframes amb-lout{0%,19%{opacity:1;transform:scaleY(0)} 33%{opacity:1;transform:scaleY(1)} 44%{opacity:0;transform:scaleY(1)} 100%{opacity:0;transform:scaleY(1)}}
+@keyframes amb-lq{0%,33%{opacity:0} 36%{opacity:1} 50%{opacity:1} 60%{opacity:0} 100%{opacity:0}}
+
+/* ---------- contact block: a slow pulse along its top rule ---------- */
+[data-amb="cta"] .cta{position:relative}
+[data-amb="cta"] .cta::before{content:"";position:absolute;left:0;top:-1px;width:12%;height:1px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.6) 65%,rgba(227,169,59,0));
+  animation:amb-cta 34s linear infinite 5s}
+@keyframes amb-cta{0%{opacity:0;transform:translateX(0)} 2%{opacity:1} 26%{opacity:1} 28%{opacity:0;transform:translateX(733%)} 100%{opacity:0;transform:translateX(733%)}}
+
+/* ---------- smaller screens: fewer, weaker effects ---------- */
+@media (max-width:980px){
+  .amb .amb-light,.amb-zones,.amb-logic{display:none}
+}
+@media (max-width:560px){
+  .amb-hero{opacity:.6}
+  [data-amb="rows"] .svc li::after{background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.45) 65%,rgba(227,169,59,0))}
+  [data-amb="cta"] .cta::before{background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.4) 65%,rgba(227,169,59,0))}
+}
+
+/* ---------- reduced motion: no ambient activity at all ---------- */
+@media (prefers-reduced-motion:reduce){
+  .amb,[data-amb] .svc li::after,[data-amb] .cta::before{display:none}
+}
+
+/* ============================================================================
+   Inner pages. Each page has its own concept (see README); the rules above
+   (homepage) are unchanged.
+   ============================================================================ */
+
+/* ---------- shared: highlights on technical drawings (SheetGlow) ---------- */
+.amb-host{position:relative}
+.amb.amb-sg{inset:auto;left:14px;right:14px;top:14px;opacity:.9}
+.amb-sg i{opacity:0;box-sizing:border-box}
+.sg-dot{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
+  background:radial-gradient(circle,#FFE9B8 0 1.8px,rgba(227,169,59,.5) 2.8px,rgba(227,169,59,.12) 4.5px,rgba(227,169,59,0) 6px)}
+.sg-ring,.sg-lamp{aspect-ratio:1;border-radius:50%;translate:-50% -50%}
+.sg-ring{border:1.5px solid rgba(255,214,140,.75);box-shadow:0 0 8px rgba(227,169,59,.22)}
+.sg-lamp{background:radial-gradient(circle,rgba(255,226,160,.34),rgba(227,169,59,.1) 58%,rgba(227,169,59,0) 72%)}
+.sg-box{border:1.5px solid rgba(255,214,140,.7);border-radius:3px;background:rgba(227,169,59,.045);translate:-.75px -.75px}
+.sg-bar{height:2px;margin-top:-1px;background:rgba(255,214,140,.75);transform:scaleX(0);transform-origin:0 50%}
+.sg-seg{height:1.5px;margin-top:-.75px;background:rgba(255,214,140,.65)}
+.sg-vseg{width:1.5px;margin-left:-.75px;background:rgba(255,214,140,.65)}
+
+/* ---------- shared: page-header grid layer (AmbientRuntime) ---------- */
+.amb-head{overflow:hidden;opacity:.85}
+.amb-hline{height:1px;opacity:0;background:linear-gradient(90deg,rgba(227,169,59,0),rgba(227,169,59,.28),rgba(227,169,59,0))}
+.amb.amb-rule{inset:auto 0 -1px 0;height:1px;overflow:hidden}
+.amb-rule i{left:0;top:0;width:12%;height:1px;opacity:0;
+  background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.6) 65%,rgba(227,169,59,0));
+  animation:amb-headrule 44s linear infinite 6s}
+@keyframes amb-headrule{0%{opacity:0;transform:translateX(0)} 2%{opacity:1} 22%{opacity:1} 24%{opacity:0;transform:translateX(733%)} 100%{opacity:0;transform:translateX(733%)}}
+
+/* ---------- shared: a gleam travelling along a card's top edge ---------- */
+@keyframes amb-edge{0%{opacity:0;transform:translateX(0)} 2%{opacity:1} 19%{opacity:1} 22%{opacity:0;transform:translateX(614%)} 100%{opacity:0;transform:translateX(614%)}}
+@keyframes amb-blip{0%{opacity:0} 1.5%{opacity:1} 4.5%{opacity:1} 8%{opacity:0} 100%{opacity:0}}
+[data-amb="svc-pair"] .sv-card,[data-amb="team"] .person,[data-amb="tr-ov"] .tr-card,[data-amb="pcards"] .pempty,[data-amb="acards"] .pempty{position:relative}
+[data-amb="svc-pair"] .sv-card::after,[data-amb="team"] .person::after,[data-amb="tr-ov"] .tr-card::after,
+[data-amb="pcards"] .pcard::after,[data-amb="acards"] .pcard::after,[data-amb="pcards"] .pempty::after,[data-amb="acards"] .pempty::after{
+  content:"";position:absolute;left:0;top:-1px;width:14%;height:1px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.6) 65%,rgba(227,169,59,0));
+  animation:amb-edge 34s linear infinite 5s}
+
+/* Services: the two automation cards take turns */
+[data-amb="svc-pair"] .sv-card:nth-child(2)::after{animation-delay:22s}
+/* Services: connection points of the documentation index light one after another */
+[data-amb="svc-docs"] .sv-docs li{position:relative}
+[data-amb="svc-docs"] .sv-docs li::before{content:"";position:absolute;left:-3px;top:-3.5px;width:6px;height:6px;border-radius:50%;pointer-events:none;opacity:0;
+  background:#FFE2A0;box-shadow:0 0 0 3px rgba(227,169,59,.12);animation:amb-blip 30s linear infinite}
+[data-amb="svc-docs"] .sv-docs li:nth-child(1)::before{animation-delay:4s}
+[data-amb="svc-docs"] .sv-docs li:nth-child(2)::before{animation-delay:5.4s}
+[data-amb="svc-docs"] .sv-docs li:nth-child(3)::before{animation-delay:6.8s}
+[data-amb="svc-docs"] .sv-docs li:nth-child(4)::before{animation-delay:8.2s}
+[data-amb="svc-docs"] .sv-docs li:nth-child(5)::before{animation-delay:9.6s}
+[data-amb="svc-docs"] .sv-docs li:nth-child(6)::before{animation-delay:11s}
+
+/* About: profiles get a rare edge gleam, in turn */
+[data-amb="team"] .person::after{animation-duration:44s;left:8px}
+[data-amb="team"] .person:nth-child(2)::after{animation-delay:27s}
+/* About: a signal runs through the DIN-rail modules: terminals, then the status LED */
+@keyframes amb-led{0%{opacity:0} 1%{opacity:1} 3.2%{opacity:1} 6.5%{opacity:0} 100%{opacity:0}}
+[data-amb="rail"] .din .led::after{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,236,196,.95) 0 2px,rgba(227,169,59,.35) 4px,rgba(227,169,59,0) 8px);
+  animation:amb-led 24s linear infinite;animation-delay:calc(4.3s + var(--i) * .55s)}
+[data-amb="rail"] .din .terms.bottom i{position:relative}
+[data-amb="rail"] .din .terms.bottom i::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(227,169,59,.6);animation:amb-led 24s linear infinite;animation-delay:calc(4s + var(--i) * .55s)}
+
+/* Training: overview cards in turn; controllers take turns: inputs switch, then outputs */
+[data-amb="tr-ov"] .tr-card::after{left:8px}
+[data-amb="tr-ov"] .tr-card:nth-child(2)::after{animation-delay:22s}
+[data-amb="ctrl"] .ctrl-terms i,[data-amb="ctrl"] .qled{position:relative}
+[data-amb="ctrl"] .ctrl-terms:not(.out) span:nth-child(3) i::after,[data-amb="ctrl"] .ctrl-terms:not(.out) span:nth-child(4) i::after,
+[data-amb="ctrl"] .qled:not(.on)::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(227,169,59,.75);animation:amb-led 32s linear infinite;animation-delay:calc(4s + var(--i) * 8s)}
+[data-amb="ctrl"] .ctrl-terms:not(.out) span:nth-child(4) i::after{animation-delay:calc(4.5s + var(--i) * 8s)}
+[data-amb="ctrl"] .qled:not(.on)::after{inset:0;background:var(--gold);box-shadow:0 0 6px rgba(227,169,59,.55);animation-delay:calc(5.2s + var(--i) * 8s)}
+
+/* Projects / Blog: cards take turns (only when there are cards), the empty-state frame now and then */
+[data-amb="pcards"] .pcard:nth-child(2)::after,[data-amb="acards"] .pcard:nth-child(2)::after{animation-delay:12s}
+[data-amb="pcards"] .pcard:nth-child(3)::after,[data-amb="acards"] .pcard:nth-child(3)::after{animation-delay:19s}
+[data-amb="pcards"] .pcard:nth-child(4)::after,[data-amb="acards"] .pcard:nth-child(4)::after{animation-delay:26s}
+[data-amb="pcards"] .pcard:nth-child(n+5)::after,[data-amb="acards"] .pcard:nth-child(n+5)::after{animation-delay:33s}
+[data-amb="pcards"] .pempty::after,[data-amb="acards"] .pempty::after{left:8px;animation-duration:40s}
+[data-amb="acards"] .pcard::after,[data-amb="acards"] .pempty::after{animation-duration:44s}
+
+/* inner pages: paused off screen */
+[data-amb]:not(.amb-run) .sv-card::after,[data-amb]:not(.amb-run) .person::after,[data-amb]:not(.amb-run) .tr-card::after,
+[data-amb]:not(.amb-run) .pcard::after,[data-amb]:not(.amb-run) .pempty::after,[data-amb]:not(.amb-run) .sv-docs li::before,
+[data-amb]:not(.amb-run) .led::after,[data-amb]:not(.amb-run) .terms i::after,[data-amb]:not(.amb-run) .ctrl-terms i::after,
+[data-amb]:not(.amb-run) .qled::after{animation-play-state:paused}
+
+/* inner pages: weaker on phones */
+@media (max-width:560px){
+  .amb.amb-sg{opacity:.7}
+  .amb-head{opacity:.55}
+  .amb-rule i,[data-amb] .sv-card::after,[data-amb] .person::after,[data-amb] .tr-card::after,[data-amb] .pcard::after,[data-amb] .pempty::after{
+    background:linear-gradient(90deg,rgba(227,169,59,0),rgba(255,226,160,.4) 65%,rgba(227,169,59,0))}
+}
+/* inner pages: nothing with reduced motion */
+@media (prefers-reduced-motion:reduce){
+  [data-amb] .sv-card::after,[data-amb] .person::after,[data-amb] .tr-card::after,[data-amb] .pcard::after,[data-amb] .pempty::after,
+  [data-amb] .sv-docs li::before,[data-amb] .led::after,[data-amb] .terms i::after,[data-amb] .ctrl-terms i::after,[data-amb] .qled::after{display:none}
+}

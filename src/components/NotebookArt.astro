@@ -1,0 +1,46 @@
+---
+import SheetGlow from './ambient/SheetGlow.astro';
+// Engineering notebook: spiral binding, grid paper, an AND block and a ladder rung.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<figure class="sheet sheet-note on-scroll amb-host" style="margin:0">
+  <svg viewBox="0 0 520 330" role="img" aria-labelledby="nbT">
+    <title id="nbT">{t(lang, 'bl.art')}</title>
+    <defs>
+      <pattern id="nbgrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#1E2C44" stroke-width="1"/></pattern>
+    </defs>
+    <rect x="40" y="18" width="456" height="294" rx="4" fill="url(#nbgrid)" stroke="#33445F"/>
+    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <g><circle cx="40" cy={42 + i * 35} r="7" fill="#0B1322" stroke="#5A6F91" stroke-width="2"/><path d={`M28 ${42 + i * 35}h12`} stroke="#5A6F91" stroke-width="2"/></g>)}
+    <g class="w live">
+      <!-- AND block with two inputs -->
+      <path class="draw" pathLength="1" d="M80 70H128M80 110H120"/>
+      <circle class="draw d2 dot" pathLength="1" cx="124" cy="110" r="4"/>
+      <rect class="draw d2" pathLength="1" x="128" y="56" width="56" height="68" rx="2"/>
+      <path class="draw d3" pathLength="1" d="M184 90H232"/>
+      <circle class="draw d3 dot" pathLength="1" cx="238" cy="90" r="6"/>
+      <!-- ladder rung: NO contact, NC contact, coil -->
+      <path class="draw d2" pathLength="1" d="M80 186V286M456 186V286"/>
+      <path class="draw d3" pathLength="1" d="M80 236H150M150 222V250M162 222V250M162 236H240M240 222V250M252 222V250M240 250L252 222M252 236H350"/>
+      <path class="draw d4" pathLength="1" d="M350 236a14 14 0 0 1 28 0a14 14 0 0 1 -28 0M378 236H456"/>
+    </g>
+    <text x="156" y="98" text-anchor="middle" class="blk" style="font-size:20px">&amp;</text>
+    <text class="lbl lbl-g" x="60" y="74">I1</text><text class="lbl lbl-g" x="60" y="114">I2</text><text class="lbl lbl-g" x="252" y="94">Q1</text>
+    <text class="lbl" x="140" y="212">I1</text><text class="lbl" x="232" y="212">I2</text><text class="lbl" x="352" y="212">Q1</text>
+    <!-- handwritten-style note lines -->
+    <g stroke="#3A4D6B" stroke-width="2" stroke-linecap="round">
+      <path d="M300 62h150M300 82h120M300 102h136M300 122h90"/>
+    </g>
+    <text class="tb" x="300" y="152">Q1 = I1 ∧ ¬I2</text>
+  </svg>
+  <SheetGlow w={520} h={330} cycle={28} start={4} items={[
+  { k: 'dot', x: 80, y: 70, on: 0, off: 7 },
+  { k: 'box', x: 128, y: 56, w: 56, h: 68, on: 0.4, off: 4.9 },
+  { k: 'ring', x: 238, y: 90, r: 6, on: 0.8, off: 4.9 },
+  { k: 'dot', x: 80, y: 110, on: 4.5, off: 7 },
+  { k: 'box', x: 147, y: 220, w: 18, h: 32, on: 11, off: 17 },
+  { k: 'box', x: 237, y: 220, w: 18, h: 32, on: 11.3, off: 17 },
+  { k: 'ring', x: 364, y: 236, r: 14, on: 11.7, off: 17 },
+]} />
+</figure>

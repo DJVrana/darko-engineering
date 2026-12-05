@@ -1,0 +1,124 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import ControlCircuit from '../components/ControlCircuit.astro';
+import DistributionDiagram from '../components/DistributionDiagram.astro';
+import AtsDiagram from '../components/AtsDiagram.astro';
+import Ticks from '../components/Ticks.astro';
+import Card from '../components/Card.astro';
+import Button from '../components/Button.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContactCta from '../components/ContactCta.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+
+const { lang } = Astro.props as { lang: Lang };
+const list = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => t(lang, `${prefix}.i${i + 1}`));
+const docs = [1, 2, 3, 4, 5, 6].map((n) => ({ no: String(n).padStart(2, '0'), title: t(lang, `srv.doc.${n}t`), text: t(lang, `srv.doc.${n}d`) }));
+const controllers = ['Siemens LOGO!', 'Eaton / Moeller easy', 'Schneider Zelio Logic', 'Crouzet Millenium 3'];
+---
+<PageHeader lang={lang} page="services" amb="bus" />
+
+<!-- 2. EPLAN: the core business, visually dominant -->
+<section class="sv-eplan" aria-labelledby="h-eplan">
+  <div class="wrap">
+    <div>
+      <h2 id="h-eplan">{t(lang, 'srv.eplan.title')}</h2>
+      <p class="intro">{t(lang, 'srv.eplan.intro')}</p>
+      <Ticks items={list('srv.eplan', 7)} />
+      <div class="actions"><Button href={href('contact', lang, lang)}>{t(lang, 'srv.eplan.cta')}</Button></div>
+    </div>
+    <ControlCircuit lang={lang} />
+  </div>
+</section>
+
+<!-- 3 + 4. Building and industrial automation side by side -->
+<section aria-label={`${t(lang, 'srv.bms.title')}, ${t(lang, 'srv.ind.title')}`} data-amb="svc-pair">
+  <div class="wrap sv-pair">
+    <article class="sv-card" aria-labelledby="h-bms">
+      <svg class="ico" viewBox="0 0 52 52" aria-hidden="true"><path d="M8 46V20L26 6l18 14v26Z"/><rect x="18" y="26" width="16" height="12"/><path d="M22 30h8M22 34h5"/></svg>
+      <h2 id="h-bms">{t(lang, 'srv.bms.title')}</h2>
+      <p class="intro">{t(lang, 'srv.bms.intro')}</p>
+      <Ticks items={list('srv.bms', 5)} />
+    </article>
+    <article class="sv-card" aria-labelledby="h-ind">
+      <svg class="ico" viewBox="0 0 52 52" aria-hidden="true"><rect x="8" y="10" width="36" height="32" rx="2"/><path d="M8 20h36M14 28h4M14 34h4M24 28h14M24 34h14"/></svg>
+      <h2 id="h-ind">{t(lang, 'srv.ind.title')}</h2>
+      <p class="intro">{t(lang, 'srv.ind.intro')}</p>
+      <Ticks items={list('srv.ind', 4)} />
+    </article>
+  </div>
+</section>
+
+<!-- 5. Power distribution -->
+<section class="tight" aria-labelledby="h-pwr">
+  <div class="wrap sv-split">
+    <div>
+      <h2 id="h-pwr">{t(lang, 'srv.pwr.title')}</h2>
+      <p class="intro">{t(lang, 'srv.pwr.intro')}</p>
+      <Ticks items={list('srv.pwr', 4)} />
+    </div>
+    <DistributionDiagram lang={lang} />
+  </div>
+</section>
+
+<!-- 6. ATS: reuses the interactive diagram from the homepage -->
+<section class="tight" aria-labelledby="h-ats">
+  <div class="wrap sv-split rev">
+    <div>
+      <h2 id="h-ats">{t(lang, 'srv.ats.title')}</h2>
+      <p class="intro">{t(lang, 'srv.ats.intro')}</p>
+      <Ticks items={list('srv.ats', 4)} />
+    </div>
+    <AtsDiagram lang={lang} onScroll />
+  </div>
+</section>
+
+<!-- 7. Reactive power compensation -->
+<section class="tight" aria-labelledby="h-pfc">
+  <div class="wrap">
+    <div class="sv-pfc">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4v18M12 22h28M12 30h28M26 30v18"/></svg>
+      <div>
+        <h2 id="h-pfc">{t(lang, 'srv.pfc.title')}</h2>
+        <p class="intro">{t(lang, 'srv.pfc.intro')}</p>
+      </div>
+      <div><Ticks items={list('srv.pfc', 3)} /></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Technical documentation, numbered like a drawing set -->
+<section class="sv-docs-sec" aria-labelledby="h-doc" data-amb="svc-docs">
+  <div class="wrap">
+    <SectionHeading id="h-doc" title={t(lang, 'srv.doc.title')} intro={t(lang, 'srv.doc.intro')} />
+    <ol class="sv-docs">
+      {docs.map((d) => (
+        <li><span class="no">{d.no}</span><h3>{d.title}</h3><p>{d.text}</p></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- 9. Smart relays: kept compact, training gets its own page -->
+<section aria-labelledby="h-rel">
+  <div class="wrap">
+    <div class="sv-relays">
+      <div>
+        <h2 id="h-rel">{t(lang, 'srv.rel.title')}</h2>
+        <p class="intro">{t(lang, 'srv.rel.intro')}</p>
+        <p class="tags">{t(lang, 'srv.rel.tags')}</p>
+        <a class="more" href={href('training', lang, lang)}>{t(lang, 'srv.rel.link')}</a>
+      </div>
+      <div class="brands">
+        {controllers.map((c) => <Card title={c} />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Contact -->
+<section id="kontakt" class="tight" aria-labelledby="h-ct">
+  <div class="wrap">
+    <ContactCta lang={lang} title={t(lang, 'srv.ct.title')} intro={t(lang, 'srv.ct.intro')} button={t(lang, 'srv.ct.btn')} />
+  </div>
+</section>

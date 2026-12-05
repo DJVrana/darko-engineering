@@ -1,0 +1,53 @@
+---
+import SheetGlow from './ambient/SheetGlow.astro';
+// Function block diagram (as used in smart relay software): I1 & I2 -> TON -> Q1.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<figure class="sheet sheet-fbd on-scroll amb-host" style="margin:0">
+  <svg viewBox="0 0 520 300" role="img" aria-labelledby="fbdT">
+    <title id="fbdT">{t(lang, 'tr.fbd')}</title>
+    <rect class="frame" x="6" y="6" width="508" height="288" rx="2"/>
+    <path class="frame" d="M6 32H514"/>
+    <text class="tb" x="18" y="24">FBD</text><text class="tb" x="440" y="24">B001–B002</text>
+    <g class="w live">
+      <circle class="draw dot" pathLength="1" cx="56" cy="110" r="6"/>
+      <circle class="draw dot" pathLength="1" cx="56" cy="190" r="6"/>
+      <path class="draw d2" pathLength="1" d="M62 110H120V136H160M62 190H120V164H160"/>
+      <rect class="draw d2" pathLength="1" x="160" y="114" width="70" height="72" rx="3"/>
+      <path class="draw d3" pathLength="1" d="M230 150H290"/>
+      <rect class="draw d3" pathLength="1" x="290" y="114" width="90" height="72" rx="3"/>
+      <path class="draw d4" pathLength="1" d="M380 150H448"/>
+      <circle class="draw d4 lamp" pathLength="1" cx="460" cy="150" r="12"/>
+    </g>
+    <text class="lbl lbl-g" x="30" y="114">I1</text>
+    <text class="lbl lbl-g" x="30" y="194">I2</text>
+    <text x="195" y="160" text-anchor="middle" class="blk">&amp;</text>
+    <text class="tb" x="166" y="128">B001</text>
+    <text x="335" y="156" text-anchor="middle" class="blk">TON</text>
+    <text class="tb" x="296" y="128">B002</text>
+    <text class="lbl" x="312" y="176">T = 5 s</text>
+    <text class="lbl lbl-g" x="452" y="186">Q1</text>
+    <g aria-hidden="true">
+      <path class="flow fl" d="M62 110H120V136H160M62 190H120V164H160M230 150H290M380 150H448"/>
+    </g>
+    <path class="frame" d="M6 262H514"/>
+    <text class="tb" x="18" y="282">DARKO ENGINEERING</text>
+    <text class="tb" x="300" y="282">I1 ∧ I2 → TON → Q1</text>
+  </svg>
+  <SheetGlow w={520} h={300} cycle={24} start={3} items={[
+  { k: 'ring', x: 56, y: 110, r: 6, on: 0, off: 9 },
+  { k: 'ring', x: 56, y: 190, r: 6, on: 1.4, off: 9 },
+  { k: 'box', x: 160, y: 114, w: 70, h: 72, on: 1.7, off: 9 },
+  { k: 'box', x: 290, y: 114, w: 90, h: 72, on: 1.9, off: 9 },
+  // TON timer: one segment per second of T = 5 s
+  { k: 'seg', x: 298, y: 182, w: 13, on: 1.9, off: 9 },
+  { k: 'seg', x: 313, y: 182, w: 13, on: 2.9, off: 9 },
+  { k: 'seg', x: 328, y: 182, w: 13, on: 3.9, off: 9 },
+  { k: 'seg', x: 343, y: 182, w: 13, on: 4.9, off: 9 },
+  { k: 'seg', x: 358, y: 182, w: 13, on: 5.9, off: 9 },
+  { k: 'lamp', x: 460, y: 150, r: 20, on: 6.9, off: 9 },
+  { k: 'ring', x: 460, y: 150, r: 12, on: 6.9, off: 9 },
+]} />
+</figure>

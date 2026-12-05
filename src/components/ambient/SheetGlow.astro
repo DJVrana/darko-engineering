@@ -1,0 +1,21 @@
+---
+// Timed highlights laid exactly over a technical drawing (an SVG inside a .sheet figure).
+// Coordinates are in the drawing's own viewBox units, so the highlights sit on its terminals,
+// contacts and blocks at every size. Each item fades in at `on` and out at `off` (seconds within
+// the cycle); kind 'bar' fills from left to right between on and off (e.g. a timer).
+// Animated by AmbientRuntime (opacity / scale only). Decorative: aria-hidden, no pointer events.
+export interface Glow { k: 'dot' | 'ring' | 'lamp' | 'box' | 'bar' | 'seg' | 'vseg'; x: number; y: number; w?: number; h?: number; r?: number; on: number; off: number }
+interface Props { w: number; h: number; cycle: number; start?: number; items: Glow[] }
+const { w: W, h: H, cycle, start = 4, items } = Astro.props;
+const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+const style = (g: Glow) => {
+  const s: string[] = [`left:${pct(g.x, W)}`, `top:${pct(g.y, H)}`];
+  if (g.k === 'ring' || g.k === 'lamp') s.push(`width:${pct(2 * (g.r ?? 8), W)}`);
+  if (g.k === 'box' || g.k === 'bar' || g.k === 'seg') s.push(`width:${pct(g.w ?? 0, W)}`);
+  if (g.k === 'box' || g.k === 'vseg') s.push(`height:${pct(g.h ?? 0, H)}`);
+  return s.join(';');
+};
+---
+<div class="amb amb-sg" aria-hidden="true" style={`aspect-ratio:${W}/${H}`} data-cycle={cycle} data-start={start}>
+  {items.map((g) => <i class={`sg-${g.k}`} style={style(g)} data-on={g.on} data-off={g.off}></i>)}
+</div>

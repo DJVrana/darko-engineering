@@ -1,0 +1,15 @@
+---
+import Button from './Button.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<section>
+  <div class="wrap">
+    <div class="wip">
+      <h2>{t(lang, 'wip.title')}</h2>
+      <p>{t(lang, 'wip.text')}</p>
+      <div class="actions"><Button href={href('contact', lang, lang)} variant="line">{t(lang, 'nav.contact')}</Button></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,34 @@
+---
+// 404 page. The language of a missing URL is unknown, so the page offers all three
+// homepages with equal weight. Not indexed, no hreflang.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { href } from '../i18n/utils';
+
+const msgs = [
+  { lang: 'hr', title: 'Stranica nije pronađena', text: 'Stranica koju tražite ne postoji ili je premještena.', cta: 'Na početnu stranicu', url: href('home', 'hr', 'hr') },
+  { lang: 'de', title: 'Seite nicht gefunden', text: 'Die gesuchte Seite existiert nicht oder wurde verschoben.', cta: 'Zur Startseite', url: href('home', 'de', 'hr') },
+  { lang: 'en', title: 'Page not found', text: 'The page you are looking for does not exist or has moved.', cta: 'Go to the homepage', url: href('home', 'en', 'hr') },
+] as const;
+---
+<BaseLayout lang="hr" page="home" title="404" description="Stranica nije pronađena. Seite nicht gefunden. Page not found." alternates={{}} noindex>
+  <section class="page-head nf-head" aria-labelledby="h1">
+    <div class="wrap">
+      <p class="nf-code" aria-hidden="true">404</p>
+      <h1 id="h1" class="rise" lang="hr">{msgs[0].title}</h1>
+      <p class="lead rise" style="--d:80ms" lang="de">{msgs[1].title} · <span lang="en">{msgs[2].title}</span></p>
+    </div>
+  </section>
+  <section aria-label="Homepages">
+    <div class="wrap nf-grid">
+      {msgs.map((m) => (
+        <div class="nf-card" lang={m.lang}>
+          <span class="nf-lang">{m.lang.toUpperCase()}</span>
+          <h2>{m.title}</h2>
+          <p>{m.text}</p>
+          <Button href={m.url}>{m.cta}</Button>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

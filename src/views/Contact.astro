@@ -1,0 +1,54 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+import { business, tel, isPreviewBuild } from '../data/business';
+import Missing from '../components/Missing.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+// Enquiry languages and markets come from business.ts. Current page language first, then de, en, hr.
+const langNames = new Intl.DisplayNames([lang], { type: 'language' });
+const regionNames = new Intl.DisplayNames([lang], { type: 'region' });
+const order = [lang, ...(['de', 'en', 'hr'] as const).filter((l) => l !== lang)];
+const enquiryLangs = order.filter((l) => (business.contactLanguages.value as readonly string[]).includes(l)).map((l) => langNames.of(l)).join(', ');
+const markets = business.markets.value.map((c) => regionNames.of(c)).join(', ');
+const prep = [1, 2, 3, 4, 5, 6].map((n) => ({ title: t(lang, `ct2.p${n}t`), text: t(lang, `ct2.p${n}d`) }));
+---
+<PageHeader lang={lang} page="contact" title={t(lang, 'ct2.title')} lead={t(lang, 'ct2.lead')} amb="glim-c" />
+
+<section class="ct-sec" aria-label={t(lang, 'ct2.form.title')}>
+  <div class="wrap ct-grid">
+    <ContactForm lang={lang} />
+
+    <aside class="ct-info" aria-labelledby="h-info">
+      <h2 id="h-info">{t(lang, 'ct2.info.title')}</h2>
+      <dl>
+        {(business.email || isPreviewBuild) && <div>
+          <dt>{t(lang, 'ct.mail')}</dt>
+          <dd>{business.email ? <a href={`mailto:${business.email}`}>{business.email}</a> : <Missing label={t(lang, 'ct.mail')} />}</dd>
+        </div>}
+        {(business.phone || isPreviewBuild) && <div>
+          <dt>{t(lang, 'ct.phone')}</dt>
+          <dd>{business.phone ? <a href={`tel:${tel(business.phone)}`}>{business.phone}</a> : <Missing label={t(lang, 'ct.phone')} />}</dd>
+        </div>}
+        <div>
+          <dt>{t(lang, 'ct2.info.lang')}</dt>
+          <dd>{enquiryLangs}</dd>
+        </div>
+        <div>
+          <dt>{t(lang, 'ct2.info.region')}</dt>
+          <dd>{markets}</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <section class="ct-prep" aria-labelledby="h-prep">
+      <h2 id="h-prep">{t(lang, 'ct2.prep.title')}</h2>
+      <p class="intro">{t(lang, 'ct2.prep.intro')}</p>
+      <ul class="prep">
+        {prep.map((p) => <li><b>{p.title}</b><span>{p.text}</span></li>)}
+      </ul>
+    </section>
+  </div>
+</section>

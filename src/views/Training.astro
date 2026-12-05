@@ -1,0 +1,166 @@
+---
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FbdDiagram from '../components/FbdDiagram.astro';
+import ControllerRail from '../components/ControllerRail.astro';
+import AppSimulator from '../components/AppSimulator.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Ticks from '../components/Ticks.astro';
+import Button from '../components/Button.astro';
+import ContactCta from '../components/ContactCta.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+
+const { lang } = Astro.props as { lang: Lang };
+const contactTraining = href('contact', lang, lang, '#training');
+const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => t(lang, `tr.ep.s${n}`));
+const topics = [1, 2, 3, 4, 5, 6].map((n) => t(lang, `tr.rl.t${n}`));
+const individual = [1, 2, 3, 4, 5].map((n) => t(lang, `tr.in.i${n}`));
+const who = [1, 2, 3, 4, 5].map((n) => ({ title: t(lang, `tr.wh.${n}t`), text: t(lang, `tr.wh.${n}d`) }));
+const icons = [
+  // electrician: screwdriver
+  '<path d="M30 6l8 8-14 14-6 2 2-6Z"/><path d="M18 30 8 40a3 3 0 0 0 4 4l10-10"/>',
+  // technician: multimeter
+  '<rect x="12" y="4" width="24" height="40" rx="3"/><rect x="17" y="9" width="14" height="9"/><circle cx="24" cy="29" r="6"/><path d="M24 29l3-3"/>',
+  // engineer: drawing sheet with symbol
+  '<rect x="6" y="8" width="36" height="32" rx="2"/><path d="M6 32h36M30 32v8M14 16v10M10 21h8M22 21h12"/>',
+  // students: open book
+  '<path d="M24 12c-5-4-12-4-18-2v28c6-2 13-2 18 2 5-4 12-4 18-2V10c-6-2-13-2-18 2Z"/><path d="M24 12v28"/>',
+  // companies: building
+  '<path d="M8 44V12l16-6v38M24 18h16v26"/><path d="M14 18h4M14 26h4M14 34h4M30 26h4M30 34h4"/>',
+];
+---
+<!-- 1. Hero with a function block diagram -->
+<section class="page-head tr-head" aria-labelledby="h1">
+  <div class="wrap">
+    <div>
+      <Breadcrumbs lang={lang} items={[{ label: t(lang, 'nav.home'), href: href('home', lang, lang) }, { label: t(lang, 'nav.training') }]} />
+      <h1 id="h1" class="rise" style="--d:60ms">{t(lang, 'tr.title')}</h1>
+      <p class="lead rise" style="--d:130ms">{t(lang, 'tr.lead')}</p>
+    </div>
+    <FbdDiagram lang={lang} />
+  </div>
+</section>
+
+<!-- 2. Two training areas -->
+<section aria-labelledby="h-ov" data-amb="tr-ov">
+  <div class="wrap">
+    <SectionHeading id="h-ov" title={t(lang, 'tr.ov.title')} intro={t(lang, 'tr.ov.intro')} />
+    <div class="tr-ov">
+      <article class="tr-card" aria-labelledby="h-ov1">
+        <div class="tr-art" aria-hidden="true">
+          <svg viewBox="0 0 320 150">
+            <rect x="20" y="16" width="280" height="118" rx="2" class="a-frame"/>
+            <path d="M20 112H300M180 112v22" class="a-frame"/>
+            <path d="M40 34H280M40 96H280" class="a-live"/>
+            <path d="M80 34v14M80 68v28M74 48h12v20H74Z" class="a-live"/>
+            <path d="M150 34v18M150 78v18M150 52l-9 26" class="a-live"/>
+            <circle cx="230" cy="65" r="12" class="a-live"/><path d="M222 57l16 16M238 57l-16 16M230 34v19M230 77v19" class="a-live"/>
+          </svg>
+        </div>
+        <h3 id="h-ov1">{t(lang, 'tr.ov.eplan.t')}</h3>
+        <p>{t(lang, 'tr.ov.eplan.d')}</p>
+        <a class="more" href="#eplan">{t(lang, 'tr.ov.eplan.cta')}</a>
+      </article>
+      <article class="tr-card" aria-labelledby="h-ov2">
+        <div class="tr-art" aria-hidden="true">
+          <svg viewBox="0 0 320 150">
+            <path d="M20 75H300" class="a-rail"/>
+            <rect x="105" y="20" width="110" height="110" rx="6" class="a-dev"/>
+            <rect x="120" y="44" width="80" height="30" rx="2" class="a-frame"/>
+            <path d="M128 59h20M156 59h10" class="a-live"/>
+            <circle cx="126" cy="30" r="3" class="a-frame"/><circle cx="140" cy="30" r="3" class="a-frame"/><circle cx="154" cy="30" r="3" class="a-frame"/><circle cx="168" cy="30" r="3" class="a-frame"/><circle cx="182" cy="30" r="3" class="a-frame"/><circle cx="196" cy="30" r="3" class="a-frame"/>
+            <rect x="124" y="84" width="10" height="7" rx="1" class="a-frame"/><rect x="140" y="84" width="10" height="7" rx="1" class="a-frame"/><rect x="156" y="84" width="10" height="7" rx="1" class="a-frame"/><rect x="172" y="84" width="10" height="7" rx="1" class="a-frame"/>
+            <circle cx="132" cy="114" r="3.5" class="a-on"/><circle cx="150" cy="114" r="3.5" class="a-frame"/><circle cx="168" cy="114" r="3.5" class="a-on"/><circle cx="186" cy="114" r="3.5" class="a-frame"/>
+          </svg>
+        </div>
+        <h3 id="h-ov2">{t(lang, 'tr.ov.relay.t')}</h3>
+        <p>{t(lang, 'tr.ov.relay.d')}</p>
+        <a class="more" href="#releji">{t(lang, 'tr.ov.relay.cta')}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. EPLAN training -->
+<section id="eplan" class="sv-eplan tr-eplan" aria-labelledby="h-eplan">
+  <div class="wrap">
+    <div>
+      <h2 id="h-eplan">{t(lang, 'tr.ep.title')}</h2>
+      <p class="intro">{t(lang, 'tr.ep.intro')}</p>
+      <p class="levels-head">{t(lang, 'tr.ep.levels')}</p>
+      <div class="levels" aria-hidden="false">
+        <span>{t(lang, 'tr.ep.l1')}</span><i aria-hidden="true"></i>
+        <span>{t(lang, 'tr.ep.l2')}</span><i aria-hidden="true"></i>
+        <span>{t(lang, 'tr.ep.l3')}</span>
+      </div>
+      <div class="actions"><Button href={contactTraining}>{t(lang, 'tr.ep.cta')}</Button></div>
+      <a class="more" href={href('services', lang, lang)}>{t(lang, 'tr.ep.more')}</a>
+    </div>
+    <div>
+      <h3 class="list-head">{t(lang, 'tr.ep.path')}</h3>
+      <ol class="path">
+        {steps.map((s, i) => <li style={`--i:${i}`}><span class="no">{String(i + 1).padStart(2, '0')}</span><span>{s}</span></li>)}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Smart relay training -->
+<section id="releji" aria-labelledby="h-rel" data-amb="ctrl">
+  <div class="wrap">
+    <div class="tr-rel-head">
+      <div>
+        <h2 id="h-rel">{t(lang, 'tr.rl.title')}</h2>
+        <p class="intro">{t(lang, 'tr.rl.intro')}</p>
+        <div class="actions"><Button href={contactTraining} variant="line">{t(lang, 'tr.rl.cta')}</Button></div>
+      </div>
+      <div>
+        <h3 class="list-head">{t(lang, 'tr.rl.topics')}</h3>
+        <Ticks items={topics} class="ticks-2" />
+      </div>
+    </div>
+    <ControllerRail />
+  </div>
+</section>
+
+<!-- 5. Practical applications, interactive -->
+<section class="sv-docs-sec" aria-labelledby="h-app">
+  <div class="wrap">
+    <SectionHeading id="h-app" title={t(lang, 'tr.ap.title')} intro={t(lang, 'tr.ap.intro')} />
+    <AppSimulator lang={lang} />
+  </div>
+</section>
+
+<!-- 6. Individual training and consulting -->
+<section aria-labelledby="h-ind">
+  <div class="wrap sv-split">
+    <div>
+      <h2 id="h-ind">{t(lang, 'tr.in.title')}</h2>
+      <p class="intro">{t(lang, 'tr.in.intro')}</p>
+    </div>
+    <Ticks items={individual} />
+  </div>
+</section>
+
+<!-- 7. Who is it for -->
+<section class="tight" aria-labelledby="h-who">
+  <div class="wrap">
+    <h2 id="h-who" class="who-title">{t(lang, 'tr.wh.title')}</h2>
+    <ul class="who">
+      {who.map((w, i) => (
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true" set:html={icons[i]} />
+          <b>{w.title}</b>
+          <span>{w.text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- 8. Training enquiry -->
+<section id="kontakt" class="tight" aria-labelledby="h-ct">
+  <div class="wrap">
+    <ContactCta lang={lang} title={t(lang, 'tr.ct.title')} intro={t(lang, 'tr.ct.intro')} button={t(lang, 'tr.ct.btn')} buttonHash="#training" />
+  </div>
+</section>

@@ -1,0 +1,5 @@
+---
+interface Props { title: string; text?: string; }
+const { title, text } = Astro.props;
+---
+<div class="chip"><b>{title}</b>{text && <span>{text}</span>}</div>

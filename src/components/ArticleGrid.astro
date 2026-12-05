@@ -1,0 +1,70 @@
+---
+// Search + category filters + article grid. Both filters work together, in the browser.
+import ArticleCard from './ArticleCard.astro';
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+import { blogCategories } from '../data/categories';
+import type { Article } from '../data/blog';
+interface Props { lang: Lang; articles: Article[]; id: string; }
+const { lang, articles, id } = Astro.props;
+const cats = ['all', ...blogCategories];
+const counts = Object.fromEntries(cats.map((c) => [c, c === 'all' ? articles.length : articles.filter((a) => a.meta.category === c).length]));
+const forms = { one: t(lang, 'bl.count.one'), few: t(lang, 'bl.count.few'), other: t(lang, 'bl.count.other') };
+const countText = (n: number) => (forms[new Intl.PluralRules(lang).select(n) as keyof typeof forms] ?? forms.other).replace('{n}', String(n));
+const docNo = (a: Article, i: number) => a.meta.number ?? `DOK-${String(articles.length - i).padStart(3, '0')}`;
+---
+<div class="agrid-wrap" data-lang={lang} data-forms={JSON.stringify(forms)}>
+  <div class="asearch">
+    <label for={`${id}-q`} class="sr-only">{t(lang, 'bl.search')}</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id={`${id}-q`} type="search" placeholder={t(lang, 'bl.searchPh')} autocomplete="off" />
+  </div>
+  <div class="pfilter" role="group" aria-label={t(lang, 'bl.filter')}>
+    {cats.map((c, i) => (
+      <button type="button" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'} disabled={counts[c] === 0 && c !== 'all'}>
+        {t(lang, `bl.cat.${c}`)}<span class="n">{counts[c]}</span>
+      </button>
+    ))}
+  </div>
+  <p class="pcount" aria-live="polite">{countText(articles.length)}</p>
+  <ul class="pgrid">
+    {articles.map((a, i) => <ArticleCard lang={lang} article={a} no={docNo(a, i)} />)}
+  </ul>
+  <div class="pnone" hidden><p>{t(lang, 'bl.none')}</p><button type="button" class="btn btn-line aclear">{t(lang, 'bl.clear')}</button></div>
+</div>
+
+<script is:inline>
+(() => {
+  document.querySelectorAll(".agrid-wrap").forEach((wrap) => {
+    const input = wrap.querySelector('input[type="search"]');
+    const buttons = [...wrap.querySelectorAll("[data-filter]")];
+    const cards = [...wrap.querySelectorAll(".acard")];
+    const count = wrap.querySelector(".pcount"), none = wrap.querySelector(".pnone");
+    const forms = JSON.parse(wrap.dataset.forms), rules = new Intl.PluralRules(wrap.dataset.lang);
+    let cat = "all";
+    const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    function apply() {
+      const words = norm(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      cards.forEach((c) => {
+        const hay = norm(c.dataset.search);
+        const on = (cat === "all" || c.dataset.cat === cat) && words.every((w) => hay.includes(w));
+        c.hidden = !on; if (on) shown++;
+      });
+      count.textContent = (forms[rules.select(shown)] || forms.other).replace("{n}", shown);
+      none.hidden = shown > 0;
+    }
+    input.addEventListener("input", apply);
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      cat = b.dataset.filter;
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      apply();
+    }));
+    wrap.querySelector(".aclear").addEventListener("click", () => {
+      input.value = ""; cat = "all";
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.filter === "all")));
+      apply(); input.focus();
+    });
+  });
+})();
+</script>

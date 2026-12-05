@@ -1,0 +1,14 @@
+---
+// Numbered process timeline. The conductor draws itself when scrolled into view.
+interface Props { steps: { title: string; text: string }[]; }
+const { steps } = Astro.props;
+---
+<ol class="tl">
+  {steps.map((s, i) => (
+    <li style={`--i:${i}`}>
+      <span class="node" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <h3>{s.title}</h3>
+      <p>{s.text}</p>
+    </li>
+  ))}
+</ol>

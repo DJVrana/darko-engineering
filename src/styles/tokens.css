@@ -1,0 +1,15 @@
+/* Design tokens: the single place to change colours, easing and layout width. */
+:root{
+  --ink:#0E1726;      /* page ground */
+  --panel:#142037;    /* raised surfaces */
+  --rule:#26364F;     /* lines, borders */
+  --gold:#E3A93B;     /* accent, live conductors */
+  --gold-deep:#B9832A;
+  --paper:#EEF1F5;    /* main text */
+  --muted:#9AA8BD;    /* secondary text */
+  --dim:#4A5B76;      /* de-energised lines */
+  --err:#F2948A;      /* form errors, readable on navy */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --wrap:1200px;
+}

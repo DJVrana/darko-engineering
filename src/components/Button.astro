@@ -1,0 +1,5 @@
+---
+interface Props { href: string; variant?: 'gold' | 'line'; current?: boolean; class?: string; }
+const { href, variant = 'gold', current = false, class: extra = '' } = Astro.props;
+---
+<a class:list={['btn', `btn-${variant}`, extra]} href={href} aria-current={current ? 'page' : undefined}><slot /></a>

@@ -1,0 +1,114 @@
+---
+// Shared runtime for the ambient layers on the inner pages (the homepage hero has its own,
+// approved HeroSignal). Drives:
+//   .amb-sg       timed highlights on technical drawings (SheetGlow)
+//   [data-gs]     page-header signals snapped to the 40 px drafting grid (variant per page)
+// Only opacity and transform are animated (Web Animations API, composited). Every group pauses
+// while off screen or in a background tab, and nothing runs with prefers-reduced-motion.
+---
+<script is:inline>
+(() => {
+  if (!Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const boxes = [...document.querySelectorAll('.amb-sg, [data-gs]')];
+  if (!boxes.length) return;
+  const G = 40, OFF = 39.5;                               // grid pitch and line offset of .page-head
+  const gx = (x) => OFF + G * Math.round((x - OFF) / G);
+  const forever = (T, delay = 0) => ({ duration: T, iterations: Infinity, easing: 'linear', delay });
+  const mono = (kf) => { for (let i = 1; i < kf.length; i++) if (kf[i].offset <= kf[i - 1].offset) kf[i].offset = Math.min(1, kf[i - 1].offset + 0.0005); return kf; };
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const mk = (box, cls, css = {}) => { const el = document.createElement('i'); el.className = cls; Object.assign(el.style, css); box.append(el); return el; };
+
+  // ---- timed highlights on drawings -------------------------------------------------------------
+  function sheetGlow(box) {
+    const T = Number(box.dataset.cycle) * 1000, delay = Number(box.dataset.start || 3) * 1000;
+    const fin = 700 / T, fout = 1100 / T;
+    return [...box.querySelectorAll('[data-on]')].map((el) => {
+      const on = Number(el.dataset.on) * 1000 / T, off = Number(el.dataset.off) * 1000 / T;
+      const kf = el.classList.contains('sg-bar')
+        ? [{ offset: 0, opacity: 0, transform: 'scaleX(0)' }, { offset: on, opacity: 0, transform: 'scaleX(0)' },
+           { offset: clamp(on + 0.01), opacity: 1, transform: 'scaleX(0)' }, { offset: off, opacity: 1, transform: 'scaleX(1)' },
+           { offset: clamp(off + fout), opacity: 0, transform: 'scaleX(1)' }, { offset: 1, opacity: 0, transform: 'scaleX(1)' }]
+        : [{ offset: 0, opacity: 0 }, { offset: on, opacity: 0 }, { offset: clamp(on + fin), opacity: 1 },
+           { offset: off, opacity: 1 }, { offset: clamp(off + fout), opacity: 0 }, { offset: 1, opacity: 0 }];
+      return el.animate(mono(kf), forever(T, delay));
+    });
+  }
+
+  // ---- page-header signals on the drafting grid -------------------------------------------------
+  function gridSignal(box) {
+    box.textContent = '';
+    const sec = box.parentElement, wrap = sec.querySelector('.wrap');
+    const W = sec.offsetWidth, H = sec.offsetHeight, top = sec.getBoundingClientRect().top;
+    const wr = wrap.getBoundingClientRect(), bottom = wr.bottom - top;
+    const cols = wrap.firstElementChild.getBoundingClientRect();
+    const twoCols = wrap.children.length > 1 && W > 980;
+    const rowA = OFF + G * Math.ceil((bottom + 10 - OFF) / G);
+    const hasRow = rowA < H - 4;
+    const padL = cols.left, padR = W - (wr.right - 28);
+    const gutters = [padL >= 60 ? gx(padL / 2) : null, padR >= 60 ? gx(W - padR / 2) : null];
+    const gapX = twoCols ? gx(cols.right + 28) : null;
+    const v = box.dataset.gs, anims = [];
+    const tr = (x, y) => `translate3d(${x}px,${y}px,0)`;
+    const flash = (el, t, T, hold, fade = 0.1) => anims.push(el.animate(mono([{ offset: 0, opacity: 0 }, { offset: clamp(t - 0.006), opacity: 0 },
+      { offset: clamp(t), opacity: 1 }, { offset: clamp(t + hold), opacity: 1 }, { offset: clamp(t + hold + fade), opacity: 0 }, { offset: 1, opacity: 0 }]), forever(T)));
+    const glim = (el, t, T, peak = 0.8, len = 0.14) => anims.push(el.animate(mono([{ offset: 0, opacity: 0 }, { offset: t, opacity: 0 },
+      { offset: clamp(t + len * 0.4), opacity: peak }, { offset: clamp(t + len), opacity: 0 }, { offset: 1, opacity: 0 }]), forever(T)));
+    const vline = (x, h) => mk(box, 'amb-vline', { left: x - 0.5 + 'px', height: h + 'px' });
+    const speed = 75;                                        // px per second, like the homepage
+
+    if (v === 'bus' && hasRow) {
+      // Services: a busbar on the grid; the signal closes four feeder "breakers" as it passes.
+      const T = 28000, end = gx(W * (W > 980 ? 0.6 : 0.82));
+      mk(box, 'amb-trace', { left: '0px', top: rowA - 0.5 + 'px', width: end + 'px', height: '1px' });
+      const taps = [0.24, 0.4, 0.56, 0.72].map((f) => gx(end * f));
+      const run = (end + 12) / speed * 1000 / T, at = (x) => (x + 12) / (end + 12) * run;
+      const dot = mk(box, 'amb-dot');
+      anims.push(dot.animate(mono([{ offset: 0, opacity: 0, transform: tr(-12, rowA) }, { offset: 0.01, opacity: 1, transform: tr(-12 + 0.01 * T / 1000 * speed, rowA) },
+        { offset: run, opacity: 1, transform: tr(end, rowA) }, { offset: clamp(run + 0.02), opacity: 0, transform: tr(end, rowA) }, { offset: 1, opacity: 0, transform: tr(end, rowA) }]), forever(T)));
+      taps.forEach((x) => flash(mk(box, 'amb-node', { left: x + 'px', top: rowA + 'px' }), at(x), T, 0.16, 0.12));
+      flash(mk(box, 'amb-term', { left: end + 'px', top: rowA + 'px' }), run, T, 0.08, 0.14);
+    }
+
+    if (v === 'meet' && hasRow) {
+      // About: two signals from opposite edges meet in the middle, where a junction lights up.
+      const T = 30000, cx = gx(W / 2), run = (cx + 12) / speed * 1000 / T;
+      mk(box, 'amb-trace', { left: '0px', top: rowA - 0.5 + 'px', width: W + 'px', height: '1px' });
+      [[-12, cx], [W + 12, cx]].forEach(([from, to]) => {
+        const d = mk(box, 'amb-dot'), r = Math.abs(to - from) / speed * 1000 / T;
+        anims.push(d.animate(mono([{ offset: 0, opacity: 0, transform: tr(from, rowA) }, { offset: 0.012, opacity: 1, transform: tr(from + Math.sign(to - from) * 0.012 * T / 1000 * speed, rowA) },
+          { offset: r, opacity: 1, transform: tr(to, rowA) }, { offset: clamp(r + 0.012), opacity: 0, transform: tr(to, rowA) }, { offset: 1, opacity: 0, transform: tr(to, rowA) }]), forever(T)));
+      });
+      flash(mk(box, 'amb-term', { left: cx + 'px', top: rowA + 'px' }), run, T, 0.1, 0.16);
+    }
+
+    if (v === 'glim-a' || v === 'glim-b') {
+      // Projects / Blog: the drawing grid itself is quietly alive. Single grid lines brighten in turn.
+      const T = v === 'glim-a' ? 30000 : 34000, h = hasRow ? rowA : H;
+      const xs = [gutters[0], gapX, gutters[1]].filter((x) => x != null);
+      const phases = v === 'glim-a' ? [0.08, 0.42, 0.72] : [0.2, 0.55, 0.86];
+      xs.forEach((x, i) => glim(vline(x, h), phases[i % 3], T));
+      if (hasRow) {
+        const from = gx(W * (v === 'glim-a' ? 0.08 : 0.3)), to = gx(W * (v === 'glim-a' ? 0.46 : 0.7));
+        glim(mk(box, 'amb-hline', { left: from + 'px', top: rowA - 0.5 + 'px', width: to - from + 'px' }), v === 'glim-a' ? 0.56 : 0.03, T, 0.9, 0.18);
+      }
+    }
+
+    if (v === 'glim-c' && W > 980) {
+      // Contact: one grid line far to the right of the text, now and then.
+      const x = gx(W * 0.86); glim(vline(x, hasRow ? rowA : H), 0.3, 36000, 0.7, 0.16);
+    }
+    return anims;
+  }
+
+  // ---- lifecycle --------------------------------------------------------------------------------
+  const groups = boxes.map((box) => ({ box, host: box.closest('section') || box, anims: [], inView: false }));
+  const sync = (g) => g.anims.forEach((a) => (g.inView && !document.hidden ? a.play() : a.pause()));
+  const build = (g) => { g.anims.forEach((a) => a.cancel()); g.anims = g.box.matches('.amb-sg') ? sheetGlow(g.box) : gridSignal(g.box); sync(g); };
+  const io = new IntersectionObserver((es) => es.forEach((e) => groups.filter((x) => x.host === e.target).forEach((g) => { g.inView = e.isIntersecting; sync(g); })), { rootMargin: '60px 0px' });
+  document.addEventListener('visibilitychange', () => groups.forEach(sync));
+  let t;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => groups.filter((g) => g.box.dataset.gs).forEach(build), 250); });
+  // start after the page's own entrance animations
+  setTimeout(() => { groups.forEach(build); new Set(groups.map((g) => g.host)).forEach((h) => io.observe(h)); }, 2400);
+})();
+</script>

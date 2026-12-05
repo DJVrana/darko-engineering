@@ -1,0 +1,29 @@
+---
+// Technologies shown as modular devices clipped onto a DIN rail.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+const items = [
+  { name: 'EPLAN Electric P8', cat: 'ab.tech.cae' },
+  { name: 'Siemens Desigo', cat: 'ab.tech.bms' },
+  { name: 'Siemens SIMATIC', cat: 'ab.tech.plc' },
+  { name: 'Siemens LOGO!', cat: 'ab.tech.relay' },
+  { name: 'Eaton / Moeller easy', cat: 'ab.tech.relay' },
+  { name: 'Schneider Zelio Logic', cat: 'ab.tech.relay' },
+  { name: 'Crouzet Millenium 3', cat: 'ab.tech.relay' },
+];
+---
+<ul class="din">
+  {items.map((it, i) => (
+    <li class="mod" style={`--i:${i}`}>
+      <div class="dev">
+        <span class="terms" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="bmk">-A{i + 1}</span>
+        <b>{it.name}</b>
+        <small>{t(lang, it.cat)}</small>
+        <span class="led" aria-hidden="true"></span>
+        <span class="terms bottom" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+    </li>
+  ))}
+</ul>

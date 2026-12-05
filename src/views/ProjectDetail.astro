@@ -1,0 +1,113 @@
+---
+// Reusable project page. Every section and every specification row is shown
+// only when the project file has data for it.
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Ticks from '../components/Ticks.astro';
+import ContactCta from '../components/ContactCta.astro';
+import type { Lang } from '../i18n/config';
+import { t, href, assetHref } from '../i18n/utils';
+import type { Project } from '../data/projects';
+import type { ProjectCategory } from '../data/categories';
+
+interface Props { lang: Lang; project: Project; }
+const { lang, project } = Astro.props;
+const d = project.data;
+const txt = d.text[lang]!;
+
+const specRows = [
+  ['category', t(lang, `pr.cat.${d.category}`)],
+  ['code', d.code],
+  ['year', d.year?.toString()],
+  ['location', txt.location],
+  ['ratedCurrent', d.specs.ratedCurrent],
+  ['voltage', d.specs.voltage],
+  ['controlSystem', d.specs.controlSystem],
+  ['plcType', d.specs.plcType],
+  ['software', d.specs.software],
+].filter(([, v]) => v) as [string, string][];
+
+// Related services link to the matching section of the Services page (smart relays: Training page).
+const serviceAnchor: Record<ProjectCategory, string> = { eplan: '#h-eplan', bms: '#h-bms', ind: '#h-ind', pwr: '#h-pwr', ats: '#h-ats', pfc: '#h-pfc', relay: '#releji' };
+const related = d.relatedServices.map((c) => ({
+  label: t(lang, `pr.cat.${c}`),
+  url: c === 'relay' ? href('training', lang, lang, serviceAnchor[c]) : href('services', lang, lang, serviceAnchor[c]),
+}));
+---
+<section class="page-head pd-head" aria-labelledby="h1">
+  <div class="wrap">
+    <Breadcrumbs lang={lang} items={[
+      { label: t(lang, 'nav.home'), href: href('home', lang, lang) },
+      { label: t(lang, 'nav.projects'), href: href('projects', lang, lang) },
+      { label: txt.title },
+    ]} />
+    {d.example && <p class="dev-banner">{t(lang, 'pr.dev.badge')}</p>}
+    <p class="pd-cat rise">{t(lang, `pr.cat.${d.category}`)}{d.code && <span>{d.code}</span>}</p>
+    <h1 id="h1" class="rise" style="--d:60ms">{txt.title}</h1>
+    <p class="lead rise" style="--d:130ms">{txt.summary}</p>
+  </div>
+</section>
+
+<section class="pd-body" aria-label={t(lang, 'pr.d.overview')}>
+  <div class="wrap pd-grid">
+    <div class="pd-main">
+      <h2>{t(lang, 'pr.d.overview')}</h2>
+      <p class="pd-text">{txt.overview}</p>
+
+      {txt.requirements.length > 0 && <>
+        <h2>{t(lang, 'pr.d.req')}</h2>
+        <Ticks items={txt.requirements} />
+      </>}
+
+      {txt.approach && <>
+        <h2>{t(lang, 'pr.d.approach')}</h2>
+        <p class="pd-text">{txt.approach}</p>
+      </>}
+
+      {txt.scope.length > 0 && <>
+        <h2>{t(lang, 'pr.d.scope')}</h2>
+        <ol class="path">
+          {txt.scope.map((s, i) => <li style={`--i:${i}`}><span class="no">{String(i + 1).padStart(2, '0')}</span><span>{s}</span></li>)}
+        </ol>
+      </>}
+
+      {d.technologies.length > 0 && <>
+        <h2>{t(lang, 'pr.d.tech')}</h2>
+        <ul class="chips">{d.technologies.map((x) => <li>{x}</li>)}</ul>
+      </>}
+    </div>
+
+    <aside class="pd-specs" aria-labelledby="h-specs">
+      <h2 id="h-specs">{t(lang, 'pr.d.specs')}</h2>
+      <dl>
+        {specRows.map(([k, v]) => <div><dt>{t(lang, `pr.s.${k}`)}</dt><dd>{v}</dd></div>)}
+      </dl>
+      {related.length > 0 && <>
+        <h3>{t(lang, 'pr.d.related')}</h3>
+        <ul class="pd-related">{related.map((r) => <li><a href={r.url}>{r.label}</a></li>)}</ul>
+      </>}
+      <a class="more" href={href('projects', lang, lang)}>{t(lang, 'pr.d.back')}</a>
+    </aside>
+  </div>
+</section>
+
+{d.gallery.length > 0 && (
+  <section class="tight" aria-labelledby="h-gal">
+    <div class="wrap">
+      <h2 id="h-gal" class="pd-gal-title">{t(lang, 'pr.d.gallery')}</h2>
+      <div class="pd-gallery">
+        {d.gallery.map((g, i) => (
+          <figure>
+            <a href={assetHref(g.src, lang)}><img src={assetHref(g.src, lang)} alt={g.caption[lang] ?? ''} loading="lazy" /></a>
+            {g.caption[lang] && <figcaption><span>{String(i + 1).padStart(2, '0')}</span>{g.caption[lang]}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<section id="kontakt" class="tight" aria-labelledby="h-ct">
+  <div class="wrap">
+    <ContactCta lang={lang} title={t(lang, 'pr.ct.title')} intro={t(lang, 'pr.ct.intro')} button={t(lang, 'pr.ct.btn')} />
+  </div>
+</section>

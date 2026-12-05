@@ -1,0 +1,16 @@
+---
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<div class="index">
+        <h3>{t(lang,'proj.idx')}</h3>
+        <ol>
+          <li><span>01</span><span>{t(lang,'proj.i1')}</span></li>
+          <li><span>02</span><span>{t(lang,'proj.i2')}</span></li>
+          <li><span>03</span><span>{t(lang,'proj.i3')}</span></li>
+          <li><span>04</span><span>{t(lang,'proj.i4')}</span></li>
+          <li><span>05</span><span>{t(lang,'proj.i5')}</span></li>
+        </ol>
+      </div>
+</div>
