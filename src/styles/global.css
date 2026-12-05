@@ -370,6 +370,8 @@ section.tight{padding-top:0}
 
 .ab-team{background:var(--panel)}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px}
+.people.solo{grid-template-columns:minmax(0,920px)}
+.people.solo .person{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px}
 .person{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;border:1px solid var(--rule);border-radius:8px;padding:28px;background:var(--ink)}
 .photo{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:#0B1322}
 .photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}
@@ -727,7 +729,7 @@ footer .ft-legal a{font-size:13.5px}
   .sim-tabs button::before{display:none}
   .sim-tabs button[aria-selected="true"]{border-color:var(--gold)}
   .din{grid-template-columns:repeat(4,1fr);row-gap:20px}
-  .people{grid-template-columns:1fr}
+  .people,.people.solo{grid-template-columns:1fr}
   nav.main,.bar>.btn{display:none}
   .menu-btn{display:inline-flex}
 }
@@ -799,7 +801,7 @@ footer .ft-legal a{font-size:13.5px}
   .sim-sheet{overflow-x:auto;overscroll-behavior-x:contain}
   .sim-sheet svg{min-width:540px}
   .tr-card{padding:20px}
-  .person{grid-template-columns:1fr;padding:20px}
+  .person,.people.solo .person{grid-template-columns:1fr;gap:28px;padding:20px}
   .photo{max-width:320px;width:100%}
   .fields{grid-template-columns:1fr}
   .ct-form-head,.ct-form fieldset,.ct-submit{padding-left:20px;padding-right:20px}

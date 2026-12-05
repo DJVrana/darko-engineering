@@ -1,4 +1,4 @@
-# Launch checklist: what Darko and Srečko need to provide
+# Launch checklist: what Darko needs to provide
 
 Every build prints what is still missing. `npm run build:launch` refuses to build until all
 required items below are done, so an unfinished site cannot go live by accident.
@@ -44,7 +44,7 @@ apply, write `false` where the file says so (never leave a guess).
 
 Only confirmed information. Missing fields are simply left out of the live site.
 
-| # | Information, for Darko and for Srečko | Where |
+| # | Information about Darko | Where |
 |---|---|---|
 | 19 | Last name | `team.ts` → `lastName` |
 | 20 | Professional title or degree exactly as held (leave empty if unsure: "Ingenieur" is a protected title in Germany and Austria) | `team.ts` → `title` |

@@ -15,7 +15,7 @@ export const pages = {
   projects: { hr: 'projekti', de: 'projekte',   en: 'projects' },
   training: { hr: 'edukacija', de: 'schulungen', en: 'training' },
   blog:     { hr: 'blog',     de: 'blog',       en: 'blog' },
-  about:    { hr: 'o-nama',   de: 'ueber-uns',  en: 'about' },
+  about:    { hr: 'o-meni',   de: 'ueber-mich', en: 'about' },
   contact:  { hr: 'kontakt',  de: 'kontakt',    en: 'contact' },
   imprint:  { hr: 'impresum', de: 'impressum',  en: 'legal-notice' },
   privacy:  { hr: 'zastita-podataka', de: 'datenschutz', en: 'privacy-policy' },

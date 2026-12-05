@@ -21,7 +21,7 @@ Croatian is the default language and lives at the site root. German and English 
 | Projects | `/projekti/` | `/de/projekte/` | `/en/projects/` |
 | Training | `/edukacija/`| `/de/schulungen/` | `/en/training/` |
 | Blog     | `/blog/`     | `/de/blog/`     | `/en/blog/`   |
-| About    | `/o-nama/`   | `/de/ueber-uns/` | `/en/about/`  |
+| About    | `/o-meni/`   | `/de/ueber-mich/` | `/en/about/`  |
 | Contact  | `/kontakt/`  | `/de/kontakt/`  | `/en/contact/` |
 
 - URLs: `src/i18n/config.ts`
@@ -92,7 +92,7 @@ src/content/blog/eplan-electric-p8/
    (no leading underscore). The example shows every feature: headings, lists, tables,
    diagrams, code blocks and notes.
 2. In `meta.yaml` set `category`, `published` (YYYY-MM-DD), `relatedServices` and,
-   only if Darko or Srečko wrote or approved it, `author: darko` / `author: srecko`.
+   only if Darko wrote or approved it, `author: darko`.
    Keep `draft: true` while writing and delete the `example` line.
 3. In each language file set `title`, `description` (about 150 characters, used for search
    engines and the card) and `keywords` (used by the on-site search). Optional: `slug` for a

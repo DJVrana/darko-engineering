@@ -36,7 +36,7 @@ const steps = [1, 2, 3, 4, 5].map((n) => ({ title: t(lang, `ab.how.${n}t`), text
 <section class="ab-team" aria-labelledby="h-team" data-amb="team">
   <div class="wrap">
     <SectionHeading id="h-team" title={t(lang, 'ab.team.title')} intro={t(lang, 'ab.team.intro')} />
-    <div class="people">
+    <div class:list={["people", { solo: team.length === 1 }]}>
       {team.map((m, i) => <TeamProfile lang={lang} member={m} index={i} />)}
     </div>
   </div>

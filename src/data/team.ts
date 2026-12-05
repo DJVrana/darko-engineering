@@ -1,4 +1,4 @@
-// Team profiles for the About page. Only real, confirmed information goes here.
+// Profile for the About page (Darko works alone). Only real, confirmed information goes here.
 // Empty fields are left out of the production site and shown as marked placeholders in previews.
 // Photo: put the file in public/team/ (e.g. public/team/darko.jpg) and set photo: 'team/darko.jpg'
 // (portrait 4:5, at least 800 px wide).
@@ -23,7 +23,6 @@ const emptyList = () => ({ hr: [], de: [], en: [] });
 
 export const team: Member[] = [
   { id: 'darko', firstName: 'Darko', lastName: '', title: '', photo: '', role: empty(), bio: empty(), expertise: emptyList() },
-  { id: 'srecko', firstName: 'Srečko', lastName: '', title: '', photo: '', role: empty(), bio: empty(), expertise: emptyList() },
 ];
 
 /** Missing profile fields (warnings for the launch check). */

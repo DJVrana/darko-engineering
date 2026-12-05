@@ -28,5 +28,5 @@ Category keys: `eplan`, `ee` (electrical engineering), `bms` (building automatio
 - [ ] Eaton easy vs. Siemens LOGO! — `eaton-easy-vs-siemens-logo`
 - [ ] Schneider Zelio Logic Applications — `zelio-logic-applications`
 
-Every article should be checked for technical accuracy by Darko or Srečko before `draft: true`
+Every article should be checked for technical accuracy by Darko before `draft: true`
 is removed, and only attributed to one of them (`author:`) if they wrote or approved it.

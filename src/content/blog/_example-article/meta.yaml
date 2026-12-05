@@ -7,6 +7,6 @@ number: DOK-000
 category: tutorial          # eplan | ee | bms | ind | plc | relay | tutorial
 published: 2026-11-18
 updated:                    # e.g. 2027-02-01
-author:                     # darko | srecko | leave empty for company articles
+author:                     # darko | leave empty for company articles
 cover:                      # e.g. ./cover.jpg (file in this folder, optimized at build)
 relatedServices: [eplan, training]

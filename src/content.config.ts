@@ -60,7 +60,7 @@ const blogMeta = defineCollection({
     category: z.enum(blogCategories),
     published: z.coerce.date(),
     updated: z.coerce.date().nullish(),
-    author: z.enum(['darko', 'srecko']).nullish(), // leave empty for company articles
+    author: z.enum(['darko']).nullish(), // leave empty for company articles
     cover: image().nullish(),                    // relative path, e.g. ./cover.jpg (optimized at build)
     relatedServices: z.array(z.enum([...projectCategories, 'training'])).default([]),
   }),
