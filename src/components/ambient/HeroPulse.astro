@@ -1,0 +1,47 @@
+---
+// Short current pulses that travel along the hero's 40 px drafting grid, one every ~2.4 s,
+// on a random row or column. Transform/opacity only; paused off screen and in background tabs;
+// nothing runs with prefers-reduced-motion.
+---
+<div class="amb amb-pulses" aria-hidden="true">
+  <i class="amb-pulse"></i><i class="amb-pulse"></i><i class="amb-pulse"></i>
+</div>
+<script is:inline>
+(() => {
+  const box = document.querySelector('.amb-pulses');
+  if (!box || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = box.parentElement, pool = [...box.children];
+  const G = 40, OFF = 39, L = 150, SPEED = 0.26;     // grid pitch, line offset, pulse length, px/ms
+  let inView = false, timer = 0, last = -1;
+
+  function fire() {
+    const el = pool.find((p) => !p.busy); if (!el) return;
+    const W = hero.offsetWidth, H = hero.offsetHeight, top = hero.getBoundingClientRect();
+    // keep clear of the text: a row may not cross any text block, a column may not run through one
+    const txt = [...hero.querySelectorAll('h1, .hero-bus, .lead, .actions, .note')].map((e) => {
+      const r = e.getBoundingClientRect(); return [r.left - top.left - 8, r.top - top.top - 8, r.right - top.left + 8, r.bottom - top.top + 8];
+    });
+    const lines = (len) => Array.from({ length: Math.max(0, Math.floor((len - OFF) / G)) }, (_, i) => OFF + G * (i + 1));
+    const rows = lines(H - 4).filter((y) => !txt.some((r) => y > r[1] && y < r[3])).map((y) => [0, y]);
+    const cols = lines(W - 4).filter((x) => !txt.some((r) => x > r[0] && x < r[2])).map((x) => [1, x]);
+    const cand = [...rows, ...cols].filter((c) => c[1] !== last); if (!cand.length) return;
+    const [v, at] = cand[Math.floor(Math.random() * cand.length)]; last = at;
+    const vert = v === 1, span = (vert ? H : W) + L, back = Math.random() < 0.35;
+    el.className = 'amb-pulse' + (vert ? ' v' : '') + (back ? ' r' : '');
+    const p = (s) => (vert ? `translate3d(${at}px,${s}px,0)` : `translate3d(${s}px,${at}px,0)`);
+    const [a, b] = back ? [span - L, -L] : [-L, span - L];
+    el.busy = true;
+    el.animate([{ transform: p(a), opacity: 0 }, { offset: 0.08, opacity: 1 }, { offset: 0.85, opacity: 1 }, { transform: p(b), opacity: 0 }],
+      { duration: span / SPEED, easing: 'linear' }).onfinish = () => { el.busy = false; };
+  }
+  const loop = () => { fire(); timer = setTimeout(loop, 1800 + Math.random() * 1400); };
+  const sync = () => {
+    clearTimeout(timer);
+    const on = inView && !document.hidden;
+    box.getAnimations({ subtree: true }).forEach((a) => (on ? a.play() : a.pause()));
+    if (on) timer = setTimeout(loop, 600);
+  };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(hero);
+  document.addEventListener('visibilitychange', sync);
+})();
+</script>

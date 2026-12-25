@@ -1,0 +1,49 @@
+---
+// Busbar accent under the hero heading: drawn once on load, then a current point runs along it
+// every few seconds and lights the feeder taps it passes. Transform/opacity only; paused off screen
+// and in background tabs; static (fully drawn, no motion) with prefers-reduced-motion.
+---
+<span class="hero-bus" aria-hidden="true">
+  <i class="hb-line"></i>
+  <i class="hb-tap" style="--x:14%"></i>
+  <i class="hb-tap" style="--x:38%"></i>
+  <i class="hb-tap" style="--x:62%"></i>
+  <i class="hb-tap" style="--x:86%"></i>
+  <i class="hb-dot"></i>
+</span>
+<script is:inline>
+(() => {
+  const bus = document.querySelector('.hero-bus');
+  if (!bus || !bus.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dot = bus.querySelector('.hb-dot'), taps = [...bus.querySelectorAll('.hb-tap')];
+  const T = 7000;                                   // one run every 7 s
+  let anims = [], running = false, inView = false;
+
+  function build() {
+    anims.forEach((a) => a.cancel()); anims = [];
+    const W = bus.offsetWidth; if (!W) return;
+    const run = 0.32;                               // part of the cycle the point is moving
+    const opt = { duration: T, iterations: Infinity, easing: 'linear' };
+    anims.push(dot.animate([
+      { offset: 0, transform: 'translate3d(-8px,0,0)', opacity: 0 },
+      { offset: 0.02, transform: `translate3d(${W * 0.02}px,0,0)`, opacity: 1 },
+      { offset: run, transform: `translate3d(${W}px,0,0)`, opacity: 1 },
+      { offset: run + 0.03, transform: `translate3d(${W}px,0,0)`, opacity: 0 },
+      { offset: 1, transform: `translate3d(${W}px,0,0)`, opacity: 0 }], opt));
+    taps.forEach((tap) => {
+      const t = (parseFloat(tap.style.getPropertyValue('--x')) / 100) * run;
+      anims.push(tap.animate([
+        { offset: 0, opacity: 0.45 }, { offset: Math.max(0.001, t - 0.004), opacity: 0.45 },
+        { offset: t + 0.01, opacity: 1 }, { offset: t + 0.16, opacity: 0.45 }, { offset: 1, opacity: 0.45 }],
+        opt));
+    });
+    sync();
+  }
+  const sync = () => { running = inView && !document.hidden; anims.forEach((a) => (running ? a.play() : a.pause())); };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(bus);
+  document.addEventListener('visibilitychange', sync);
+  let raf; new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(build); }).observe(bus);
+  // first run right after the line has been drawn
+  setTimeout(build, 1500);
+})();
+</script>
