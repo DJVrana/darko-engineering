@@ -18,7 +18,7 @@
     const el = pool.find((p) => !p.busy); if (!el) return;
     const W = hero.offsetWidth, H = hero.offsetHeight, top = hero.getBoundingClientRect();
     // keep clear of the text: a row may not cross any text block, a column may not run through one
-    const txt = [...hero.querySelectorAll('h1, .hero-bus, .lead, .actions, .note')].map((e) => {
+    const txt = [...hero.querySelectorAll('h1, .lead, .actions, .note')].map((e) => {
       const r = e.getBoundingClientRect(); return [r.left - top.left - 8, r.top - top.top - 8, r.right - top.left + 8, r.bottom - top.top + 8];
     });
     const lines = (len) => Array.from({ length: Math.max(0, Math.floor((len - OFF) / G)) }, (_, i) => OFF + G * (i + 1));
