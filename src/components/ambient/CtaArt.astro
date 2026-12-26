@@ -1,0 +1,20 @@
+---
+// Contact CTA illustration: a description, a schematic and an equipment list slide into the enquiry,
+// then the estimate appears. CSS transform/opacity only; runs only while the section is on screen
+// (amb-run); shows the final state, without motion, with prefers-reduced-motion.
+import type { Lang } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+---
+<div class="cta-art" role="img" aria-label={t(lang, 'cta.art')}>
+  <div class="ca-in">
+    <span class="ca-doc ca-d1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>{t(lang, 'cta.a1')}</span>
+    <span class="ca-doc ca-d2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 6v12M12 6v6h5v6M3 18h18"/></svg>{t(lang, 'cta.a2')}</span>
+    <span class="ca-doc ca-d3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg>{t(lang, 'cta.a3')}</span>
+  </div>
+  <div class="ca-wire" aria-hidden="true"><i></i></div>
+  <div class="ca-out">
+    <span class="ca-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="ca-stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>{t(lang, 'cta.a4')}</span>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+---
+// Detail page of one service: intro and scope, an interactive diagram where one exists,
+// typical applications, example documentation, links to the other services, contact.
+import PageHeader from '../components/PageHeader.astro';
+import Ticks from '../components/Ticks.astro';
+import Button from '../components/Button.astro';
+import Card from '../components/Card.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContactCta from '../components/ContactCta.astro';
+import DocGallery from '../components/DocGallery.astro';
+import ControlCircuit from '../components/ControlCircuit.astro';
+import DistributionDiagram from '../components/DistributionDiagram.astro';
+import AtsDiagram from '../components/AtsDiagram.astro';
+import FbdDiagram from '../components/FbdDiagram.astro';
+import type { Lang } from '../i18n/config';
+import { t, href } from '../i18n/utils';
+import { services, icons, serviceHref, type ServiceDef } from '../data/services';
+
+interface Props { lang: Lang; service: ServiceDef; }
+const { lang, service } = Astro.props;
+const k = service.key;
+const sp = (s: string) => t(lang, `sp.${k}.${s}`);
+const apps = [1, 2, 3, 4].map((n) => sp(`a${n}`));
+const others = services.filter((s) => s.key !== k);
+const controllers = ['Siemens LOGO!', 'Eaton / Moeller easy', 'Schneider Zelio Logic', 'Crouzet Millenium 3'];
+const crumbs = [
+  { label: t(lang, 'nav.home'), href: href('home', lang, lang) },
+  { label: t(lang, 'nav.services'), href: href('services', lang, lang) },
+  { label: sp('crumb') },
+];
+---
+<PageHeader lang={lang} page="services" title={sp('title')} lead={sp('lead')} crumbs={crumbs} amb="bus" />
+
+<section class="sd-main" aria-labelledby="h-scope">
+  <div class="wrap sd-grid">
+    <div>
+      <svg class="sd-ico" viewBox="0 0 52 52" aria-hidden="true" set:html={icons[k]} />
+      <p class="statement">{sp('intro')}</p>
+      <div class="actions"><Button href={href('contact', lang, lang, `#${service.form}`)}>{t(lang, 'sp.ct.btn')}</Button></div>
+    </div>
+    <div>
+      <h2 id="h-scope" class="list-head">{t(lang, 'sp.scope')}</h2>
+      <Ticks items={service.scope.map((key) => t(lang, key))} />
+    </div>
+  </div>
+</section>
+
+{(k === 'eplan' || k === 'pwr' || k === 'ats' || k === 'ind' || k === 'relay') && (
+  <section class="tight sd-visual">
+    <div class="wrap">
+      {k === 'eplan' && <ControlCircuit lang={lang} />}
+      {k === 'ind' && <ControlCircuit lang={lang} />}
+      {k === 'pwr' && <DistributionDiagram lang={lang} />}
+      {k === 'ats' && <AtsDiagram lang={lang} onScroll />}
+      {k === 'relay' && (
+        <div class="sd-relay">
+          <FbdDiagram lang={lang} />
+          <div class="brands">{controllers.map((c) => <Card title={c} text={t(lang, 'rel.prog')} />)}</div>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<section class="tight" aria-labelledby="h-apps">
+  <div class="wrap">
+    <h2 id="h-apps" class="sd-h2">{t(lang, 'sp.apps')}</h2>
+    <ul class="sd-apps">{apps.map((a) => <li>{a}</li>)}</ul>
+  </div>
+</section>
+
+<section class="sv-docs-sec" aria-labelledby="h-sd-doc">
+  <div class="wrap">
+    <SectionHeading id="h-sd-doc" title={t(lang, 'sp.docs.title')} intro={t(lang, 'sp.docs.intro')} />
+    <DocGallery lang={lang} id={`gal-${k}`} />
+  </div>
+</section>
+
+<section aria-labelledby="h-others">
+  <div class="wrap">
+    <h2 id="h-others" class="sd-h2">{t(lang, 'sp.others')}</h2>
+    <ul class="sd-others">
+      {others.map((o) => (
+        <li><a href={serviceHref(o.key, lang)}><svg viewBox="0 0 52 52" aria-hidden="true" set:html={icons[o.key]} /><span>{t(lang, `sp.${o.key}.crumb`)}</span></a></li>
+      ))}
+    </ul>
+    <a class="more sd-all" href={href('services', lang, lang)}>{t(lang, 'sp.all')}</a>
+  </div>
+</section>
+
+<section id="kontakt" class="tight" aria-labelledby="h-ct">
+  <div class="wrap">
+    <ContactCta lang={lang} title={t(lang, 'sp.ct.title')} intro={t(lang, 'sp.ct.intro')} button={t(lang, 'sp.ct.btn')} buttonHash={`#${service.form}`} />
+  </div>
+</section>

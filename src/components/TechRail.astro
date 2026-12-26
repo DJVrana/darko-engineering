@@ -3,8 +3,9 @@
 import type { Lang } from '../i18n/config';
 import { t } from '../i18n/utils';
 const { lang } = Astro.props as { lang: Lang };
-const items = [
-  { name: 'EPLAN Electric P8', cat: 'ab.tech.cae' },
+const items: { name: string; cat: string; years?: string }[] = [
+  { name: 'EPLAN Electric P8', cat: 'ab.tech.cae', years: 'ab.tool.y10' },
+  { name: 'WSCAD', cat: 'ab.tech.cae', years: 'ab.tool.y15' },
   { name: 'Siemens Desigo', cat: 'ab.tech.bms' },
   { name: 'Siemens SIMATIC', cat: 'ab.tech.plc' },
   { name: 'Siemens LOGO!', cat: 'ab.tech.relay' },
@@ -21,6 +22,7 @@ const items = [
         <span class="bmk">-A{i + 1}</span>
         <b>{it.name}</b>
         <small>{t(lang, it.cat)}</small>
+        {it.years && <em class="yrs">{t(lang, it.years)}</em>}
         <span class="led" aria-hidden="true"></span>
         <span class="terms bottom" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>

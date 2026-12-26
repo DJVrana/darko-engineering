@@ -11,6 +11,8 @@ import About from '../views/About.astro';
 import Contact from '../views/Contact.astro';
 import Legal from '../views/Legal.astro';
 import ProjectDetail from '../views/ProjectDetail.astro';
+import ServiceDetail from '../views/ServiceDetail.astro';
+import { services, servicePath, serviceHref, type ServiceDef } from '../data/services';
 import { getProjects, slugOf, type Project } from '../data/projects';
 import ArticleView from '../views/ArticleView.astro';
 import { getArticles, articleSlug, type Article } from '../data/blog';
@@ -47,11 +49,16 @@ export async function getStaticPaths() {
       return { params: { path: parts.join('/') }, props: { lang, page: 'blog' as PageKey, article, related } };
     })
   );
-  return [...pagePaths, ...projectPaths, ...articlePaths];
+  // One page per service and language.
+  const servicePaths = languages.flatMap((lang) => services.map((service) => {
+    const parts = [lang === defaultLang ? '' : lang, pages.services[lang], service.slug[lang]].filter(Boolean);
+    return { params: { path: parts.join('/') }, props: { lang, page: 'services' as PageKey, service } };
+  }));
+  return [...pagePaths, ...projectPaths, ...articlePaths, ...servicePaths];
 }
 
 const views = { home: Home, services: Services, projects: Projects, training: Training, blog: Blog, about: About, contact: Contact, imprint: Legal, privacy: Legal };
-const { lang, page, project, article, related = [] } = Astro.props as { lang: Lang; page: PageKey; project?: Project; article?: Article; related?: Article[] };
+const { lang, page, project, article, service, related = [] } = Astro.props as { lang: Lang; page: PageKey; project?: Project; article?: Article; service?: ServiceDef; related?: Article[] };
 const View = views[page];
 // Main pages use the SEO title as written in i18n (seo.<page>.title); detail pages get " | Darko Engineering".
 let title: string | undefined;
@@ -66,6 +73,11 @@ if (project) {
   title = project.data.text[lang]!.title; seoTitle = undefined;
   alternates = Object.fromEntries(languages.filter((l) => project.data.text[l]).map((l) => [l, projectPath(slug, l)]));
   switchLinks = Object.fromEntries(languages.map((l) => [l, project.data.text[l] ? projectHref(slug, l, lang) : href('projects', l, lang)]));
+}
+if (service) {
+  seoTitle = t(lang, `sp.${service.key}.seo`);
+  alternates = Object.fromEntries(languages.map((l) => [l, servicePath(service.key, l)]));
+  switchLinks = Object.fromEntries(languages.map((l) => [l, serviceHref(service.key, l, lang)]));
 }
 let ogType: string | undefined;
 let ogImage: string | undefined;
@@ -105,7 +117,7 @@ if (article) {
   ];
 }
 function routePathOf(p: PageKey) { return routePath(p, lang); }
-const description = article ? article.texts[lang]!.data.description : project ? project.data.text[lang]!.summary : t(lang, `seo.${page}.desc`);
+const description = article ? article.texts[lang]!.data.description : project ? project.data.text[lang]!.summary : service ? t(lang, `sp.${service.key}.desc`) : t(lang, `seo.${page}.desc`);
 
 // Projects and Blog overviews stay out of search results until something real is published there
 // (drafts and development examples never count, even in a SHOW_DRAFTS preview).
@@ -134,11 +146,14 @@ if (page === 'home') {
   const p = alternates![lang]!;
   jsonLd = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     crumb(1, t(lang, 'nav.home'), routePathOf('home')), crumb(2, t(lang, 'nav.projects'), routePathOf('projects')), crumb(3, title!, p)] }];
+} else if (service) {
+  jsonLd = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    crumb(1, t(lang, 'nav.home'), routePathOf('home')), crumb(2, t(lang, 'nav.services'), routePathOf('services')), crumb(3, t(lang, `sp.${service.key}.crumb`), servicePath(service.key, lang))] }];
 } else if (!article) {
   jsonLd = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     crumb(1, t(lang, 'nav.home'), routePathOf('home')), crumb(2, t(lang, `nav.${page}`), routePathOf(page))] }];
 }
 ---
-<BaseLayout lang={lang} page={page} title={title} seoTitle={seoTitle} noindex={noindex} description={description} alternates={alternates} switchLinks={switchLinks} previewDepth={project || article ? 1 : 0} ogType={ogType} ogImage={ogImage} jsonLd={jsonLd}>
-  {article ? <ArticleView lang={lang} article={article} related={related} /> : project ? <ProjectDetail lang={lang} project={project} /> : <View lang={lang} kind={page} />}
+<BaseLayout lang={lang} page={page} title={title} seoTitle={seoTitle} noindex={noindex} description={description} alternates={alternates} switchLinks={switchLinks} previewDepth={project || article || service ? 1 : 0} ogType={ogType} ogImage={ogImage} jsonLd={jsonLd}>
+  {service ? <ServiceDetail lang={lang} service={service} /> : article ? <ArticleView lang={lang} article={article} related={related} /> : project ? <ProjectDetail lang={lang} project={project} /> : <View lang={lang} kind={page} />}
 </BaseLayout>

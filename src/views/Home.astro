@@ -3,15 +3,24 @@ import AtsDiagram from '../components/AtsDiagram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
 import DocIndex from '../components/DocIndex.astro';
+import DocGallery from '../components/DocGallery.astro';
 import RelaysPanel from '../components/RelaysPanel.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Button from '../components/Button.astro';
 import HeroSignal from '../components/ambient/HeroSignal.astro';
 import HeroPulse from '../components/ambient/HeroPulse.astro';
 import ZoneFrame from '../components/ambient/ZoneFrame.astro';
+import DocFloat from '../components/ambient/DocFloat.astro';
+import CtaArt from '../components/ambient/CtaArt.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 const { lang } = Astro.props as { lang: Lang };
+const why = [
+  { k: 1, icon: '<path d="M7 3h11l5 5v21H7Z"/><path d="M11 12h10M11 16h4M17 16v6M13 16v6h8M11 25h6"/>' },
+  { k: 2, icon: '<path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16Z"/><circle cx="16" cy="16" r="4"/>' },
+  { k: 3, icon: '<path d="M6 8h20M6 16h20M6 24h20"/><circle cx="11" cy="8" r="3"/><circle cx="21" cy="16" r="3"/><circle cx="14" cy="24" r="3"/>' },
+  { k: 4, icon: '<path d="M4 17l6-6 5 4 6-6 7 7"/><path d="M4 26h24"/><circle cx="10" cy="11" r="2"/><circle cx="21" cy="9" r="2"/>' },
+];
 ---
 <section class="hero" aria-labelledby="h1" data-amb="hero">
   <HeroSignal />
@@ -43,15 +52,52 @@ const { lang } = Astro.props as { lang: Lang };
     <div>
       <h2 id="h-proj">{t(lang, 'proj.title')}</h2>
       <p class="intro" style="margin-top:22px">{t(lang, 'proj.intro')}</p>
+      <DocFloat />
     </div>
     <DocIndex lang={lang} />
   </div>
+  <div class="wrap deliv-gal"><DocGallery lang={lang} id="gal-home" sheets={['schema', 'bom', 'cables', 'terminals', 'layout']} /></div>
 </section>
 
 <section id="releji" aria-labelledby="h-rel" data-amb="logic">
   <div class="wrap"><RelaysPanel lang={lang} /></div>
 </section>
 
-<section id="kontakt" aria-labelledby="h-ct" data-amb="cta">
-  <div class="wrap"><ContactCta lang={lang} /></div>
+<section class="edu-sec tight" aria-labelledby="h-edu">
+  <div class="wrap">
+    <div class="edu">
+      <div class="edu-head">
+        <h2 id="h-edu">{t(lang, 'edu.title')}</h2>
+        <p>{t(lang, 'edu.intro')}</p>
+        <Button href={href('training', lang, lang)} class="btn-ink">{t(lang, 'edu.btn')}</Button>
+      </div>
+      <ul class="edu-list">
+        {[1, 2, 3].map((n) => <li><b>{t(lang, `edu.${n}t`)}</b><span>{t(lang, `edu.${n}d`)}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="why-sec" aria-labelledby="h-why">
+  <div class="wrap">
+    <SectionHeading id="h-why" title={t(lang, 'why.title')} intro={t(lang, 'why.intro')} />
+    <ul class="why">
+      {why.map((w) => (
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true" set:html={w.icon} />
+          <h3>{t(lang, `why.${w.k}t`)}</h3>
+          <p>{t(lang, `why.${w.k}d`)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section id="kontakt" class="cta-sec" aria-labelledby="h-ct" data-amb="cta">
+  <div class="wrap">
+    <div class="cta-band">
+      <ContactCta lang={lang} />
+      <CtaArt lang={lang} />
+    </div>
+  </div>
 </section>

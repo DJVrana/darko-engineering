@@ -1,0 +1,74 @@
+---
+// Slideshow of illustrative documentation sheets (public/docs/<lang>/<sheet>.svg, made by
+// scripts/gen-doc-sheets.py). Swipe/scroll-snap track, prev/next, dots, optional auto-advance with a
+// pause button (WCAG 2.2.2). Auto-advance only while visible, stops for good after user interaction,
+// never with prefers-reduced-motion.
+import type { Lang } from '../i18n/config';
+import { t, assetHref } from '../i18n/utils';
+interface Props { lang: Lang; id: string; sheets?: string[]; }
+const { lang, id } = Astro.props;
+const sheets = Astro.props.sheets ?? ['schema', 'layout', 'bom', 'terminals', 'cables', 'labels'];
+const n = sheets.length;
+---
+<div class="dgal" id={id} role="region" aria-roledescription="carousel" aria-label={t(lang, 'gal.label')}>
+  <div class="dgal-track" tabindex="0" aria-live="off">
+    {sheets.map((s, i) => (
+      <div class="dgal-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} ${t(lang, 'gal.of')} ${n}: ${t(lang, `gal.${s}.t`)}`} data-i={i}><figure>
+        <div class="dgal-paper">
+          <img src={assetHref(`docs/${lang}/${s}.svg`, lang)} alt={`${t(lang, `gal.${s}.t`)}: ${t(lang, `gal.${s}.d`)}`} width="1188" height="840" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        </div>
+        <figcaption><span class="dgal-no">{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span><b>{t(lang, `gal.${s}.t`)}</b><span>{t(lang, `gal.${s}.d`)}</span></figcaption>
+      </figure></div>
+    ))}
+  </div>
+  <div class="dgal-bar">
+    <div class="dgal-dots">
+      {sheets.map((s, i) => <button type="button" class="dgal-dot" aria-label={`${t(lang, 'gal.go')} ${i + 1}: ${t(lang, `gal.${s}.t`)}`} aria-current={i === 0 ? 'true' : undefined} data-go={i}></button>)}
+    </div>
+    <p class="dgal-note">{t(lang, 'gal.note')}</p>
+    <div class="dgal-ctl">
+      <button type="button" class="dgal-btn dgal-play" aria-label={t(lang, 'gal.pause')} data-pause={t(lang, 'gal.pause')} data-play={t(lang, 'gal.play')} hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-pause" d="M6 4v12M14 4v12"/><path class="i-play" d="M6 4l10 6-10 6Z"/></svg>
+      </button>
+      <button type="button" class="dgal-btn" data-step="-1" aria-label={t(lang, 'gal.prev')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
+      <button type="button" class="dgal-btn" data-step="1" aria-label={t(lang, 'gal.next')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</div>
+<script is:inline>
+(() => {
+  document.querySelectorAll('.dgal:not([data-ready])').forEach((g) => {
+    g.dataset.ready = '1';
+    const track = g.querySelector('.dgal-track'), slides = [...g.querySelectorAll('.dgal-slide')];
+    const dots = [...g.querySelectorAll('.dgal-dot')], play = g.querySelector('.dgal-play');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer = 0, auto = !reduce, inView = false;
+    const go = (i, smooth = true) => {
+      cur = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    };
+    const mark = () => dots.forEach((d, i) => (i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    let raf;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; } mark();
+    }); }, { passive: true });
+    const stop = () => { auto = false; clearInterval(timer); if (play) { play.classList.add('off'); play.setAttribute('aria-label', play.dataset.play); } };
+    const sync = () => { clearInterval(timer); if (auto && inView && !document.hidden) timer = setInterval(() => go(cur + 1), 5500); };
+    g.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => { stop(); go(cur + +b.dataset.step); }));
+    dots.forEach((d) => d.addEventListener('click', () => { stop(); go(+d.dataset.go); }));
+    track.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); stop(); go(cur + k); } });
+    track.addEventListener('pointerdown', stop, { passive: true });
+    track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+    g.addEventListener('focusin', () => clearInterval(timer));
+    g.addEventListener('focusout', sync);
+    if (play && !reduce) {
+      play.hidden = false;
+      play.addEventListener('click', () => {
+        if (auto) stop(); else { auto = true; play.classList.remove('off'); play.setAttribute('aria-label', play.dataset.pause); go(cur + 1); sync(); }
+      });
+    }
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(g);
+    document.addEventListener('visibilitychange', sync);
+  });
+})();
+</script>

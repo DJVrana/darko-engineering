@@ -22,10 +22,10 @@ const empty = () => ({ hr: '', de: '', en: '' });
 const emptyList = () => ({ hr: [], de: [], en: [] });
 
 export const team: Member[] = [
-  { id: 'darko', firstName: 'Darko', lastName: '', title: '', photo: '', role: empty(), bio: empty(), expertise: emptyList() },
+  { id: 'darko', firstName: 'Darko', lastName: '', title: '', photo: 'team/darko.webp', role: empty(), bio: empty(), expertise: emptyList() },
 ];
 
 /** Missing profile fields (warnings for the launch check). */
 export const teamGaps = () => team.flatMap((m) =>
-  [['lastName', m.lastName], ['photo', m.photo], ['role', m.role.hr], ['bio', m.bio.hr], ['expertise', m.expertise.hr.length ? 'x' : '']]
+  [['lastName', m.lastName], ['photo', m.photo]]
     .filter(([, v]) => !v).map(([k]) => `${m.firstName}: ${k}`));

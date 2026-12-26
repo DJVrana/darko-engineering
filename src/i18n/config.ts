@@ -24,4 +24,4 @@ export const pages = {
 export type PageKey = keyof typeof pages;
 
 // Order of items in the main navigation. 'contact' is rendered as the gold button.
-export const navOrder: PageKey[] = ['home', 'services', 'projects', 'training', 'blog', 'about'];
+export const navOrder: PageKey[] = ['home', 'services', 'training', 'projects', 'blog', 'about'];

@@ -10,7 +10,7 @@ const { lang } = Astro.props as { lang: Lang };
 const max = site.maxUploadMB;
 const tm = (k: string) => t(lang, k).replace('{max}', String(max));
 const countries = ['de', 'at', 'ch', 'hr', 'other'];
-const services = ['eplan', 'cabinet', 'bms', 'ind', 'pwr', 'ats', 'pfc', 'relay', 'training', 'other'];
+const services = ['eplan', 'cabinet', 'bms', 'knx', 'ind', 'pwr', 'ats', 'pfc', 'relay', 'training', 'other'];
 const accept = site.uploadTypes.map((x) => `.${x}`).join(',');
 const msgs = {
   name: tm('ct2.e.name'), email: tm('ct2.e.email'), phone: tm('ct2.e.phone'), desc: tm('ct2.e.desc'),

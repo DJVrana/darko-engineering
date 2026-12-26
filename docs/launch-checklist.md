@@ -91,3 +91,10 @@ SITE_URL=https://www.your-domain.example npm run build:launch
 
 The build only succeeds when sections 1, 2 (items 14–16), 4 (items 33–34) and 5 are complete.
 Team profiles and the contact form are reported as warnings.
+
+## About page and service pages (December 2026)
+- [ ] Darko's last name (src/data/team.ts) — shown as a placeholder in previews only.
+- [ ] Education line: the "V. stupanj stručne spreme" level was left out on purpose (wording reads oddly for a faculty degree); confirm the final wording with Darko.
+- [ ] German/Austrian use of the word "Ingenieur": the DE pages say "Elektroplaner" and give the Croatian title "inženjer elektrotehnike" as held. Have this checked before the German launch.
+- [ ] Documentation gallery (public/docs/*) shows generic illustrative sheets marked "PRIMJER/BEISPIEL/EXAMPLE". Replace with anonymised excerpts from real projects when available (scripts/gen-doc-sheets.py regenerates the placeholders).
+- [ ] Service pages "Typical applications" are generic examples of where such systems are used, not a list of past clients. Adjust if Darko prefers other examples.

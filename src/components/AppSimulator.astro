@@ -38,6 +38,7 @@ const data = apps.map((a) => ({ ...a, g: geo(a) }));
     ))}
   </div>
   <div class="sim-stage">
+    <p class="sim-swipe" aria-hidden="true">{t(lang, 'tr.ap.swipe')}</p>
     {data.map((a, i) => (
       <div class="sim-panel" role="tabpanel" id={`app-${a.key}`} aria-labelledby={`tab-${a.key}`} hidden={i !== 0}>
         {a.key === 2 ? (
@@ -214,4 +215,9 @@ const data = apps.map((a) => ({ ...a, g: geo(a) }));
   });
   drawLevel(); apply();
 })();
+  // mobile: fade the right edge of a scrollable diagram until it has been scrolled to the end
+  document.querySelectorAll('.sim-sheet').forEach((sh) => {
+    const upd = () => sh.classList.toggle('more', sh.scrollWidth - sh.clientWidth - sh.scrollLeft > 4);
+    sh.addEventListener('scroll', upd, { passive: true }); new ResizeObserver(upd).observe(sh); upd();
+  });
 </script>

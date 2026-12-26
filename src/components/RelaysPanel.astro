@@ -5,19 +5,20 @@ import LogicRail from './ambient/LogicRail.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 import { site } from '../data/site';
+import { serviceHref } from '../data/services';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const controllers = ['Siemens LOGO!', 'Eaton / Moeller easy', 'Schneider Zelio Logic', 'Crouzet Millenium 3'];
-// Until the separate smart relay website exists, the button opens the smart relay section of Training.
+// Until the separate smart relay website exists, the button opens the smart relay service page.
 const external = !!site.relaySiteUrl;
-const relaySiteUrl = site.relaySiteUrl || href('training', lang, lang, '#releji');
+const relaySiteUrl = site.relaySiteUrl || serviceHref('relay', lang);
 ---
 <div class="relays">
   <LogicRail />
   <div>
     <h2 id="h-rel">{t(lang, 'rel.title')}</h2>
-    <p class="intro">{t(lang, external ? 'rel.intro' : 'rel.introTr')}</p>
-    <div class="actions"><Button href={relaySiteUrl}>{t(lang, external ? 'rel.cta' : 'rel.ctaTr')}</Button></div>
+    <p class="intro">{t(lang, external ? 'rel.intro' : 'rel.introSvc')}</p>
+    <div class="actions"><Button href={relaySiteUrl}>{t(lang, external ? 'rel.cta' : 'rel.ctaSvc')}</Button></div>
   </div>
   <div class="brands">
     {controllers.map((c) => <Card title={c} text={t(lang, 'rel.prog')} />)}
