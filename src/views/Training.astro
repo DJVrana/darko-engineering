@@ -11,7 +11,7 @@ import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 
 const { lang } = Astro.props as { lang: Lang };
-const contactTraining = href('contact', lang, lang, '#training');
+const contactTraining = href('contact', lang, lang, '#upiti');
 const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => t(lang, `tr.ep.s${n}`));
 const topics = [1, 2, 3, 4, 5, 6].map((n) => t(lang, `tr.rl.t${n}`));
 const individual = [1, 2, 3, 4, 5].map((n) => t(lang, `tr.in.i${n}`));
@@ -161,6 +161,6 @@ const icons = [
 <!-- 8. Training enquiry -->
 <section id="kontakt" class="tight" aria-labelledby="h-ct">
   <div class="wrap">
-    <ContactCta lang={lang} title={t(lang, 'tr.ct.title')} intro={t(lang, 'tr.ct.intro')} button={t(lang, 'tr.ct.btn')} buttonHash="#training" />
+    <ContactCta lang={lang} title={t(lang, 'tr.ct.title')} intro={t(lang, 'tr.ct.intro')} button={t(lang, 'tr.ct.btn')} buttonHash="#upiti" />
   </div>
 </section>

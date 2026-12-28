@@ -10,10 +10,10 @@ const { lang } = Astro.props as { lang: Lang };
 const max = site.maxUploadMB;
 const tm = (k: string) => t(lang, k).replace('{max}', String(max));
 const countries = ['de', 'at', 'ch', 'hr', 'other'];
-const services = ['eplan', 'cabinet', 'bms', 'knx', 'ind', 'pwr', 'ats', 'pfc', 'relay', 'training', 'other'];
+const services = ['eplan', 'cabinet', 'bms', 'knx', 'ind', 'pwr', 'ats', 'pfc', 'relay', 'other'];
 const accept = site.uploadTypes.map((x) => `.${x}`).join(',');
 const msgs = {
-  name: tm('ct2.e.name'), email: tm('ct2.e.email'), phone: tm('ct2.e.phone'), desc: tm('ct2.e.desc'),
+  name: tm('ct2.e.name'), email: tm('ct2.e.email'), phone: tm('ct2.e.phone'), phoneReq: tm('ct2.e.phoneReq'), desc: tm('ct2.e.desc'),
   fileType: tm('ct2.e.fileType'), fileSize: tm('ct2.e.fileSize'), consent: tm('ct2.e.consent'),
   summary: tm('ct2.e.summary'), notConnected: tm('ct2.st.notConnected'), ok: tm('ct2.st.ok'),
   fail: tm('ct2.st.fail'), sending: tm('ct2.sending'), submit: tm('ct2.submit'),
@@ -46,8 +46,8 @@ const msgs = {
         <p class="err" id="e-email"></p>
       </div>
       <div class="field">
-        <label for="f-phone">{t(lang, 'ct2.f.phone')}</label>
-        <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="e-phone" />
+        <label for="f-phone">{t(lang, 'ct2.f.phone')} <span class="req" aria-hidden="true">*</span></label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-phone" />
         <p class="err" id="e-phone"></p>
       </div>
       <div class="field full">
@@ -140,7 +140,7 @@ const msgs = {
   const rules = {
     "f-name": (el) => el.value.trim().length >= 2 ? "" : M.name,
     "f-email": (el) => emailRe.test(el.value.trim()) ? "" : M.email,
-    "f-phone": (el) => !el.value.trim() || phoneRe.test(el.value.trim()) ? "" : M.phone,
+    "f-phone": (el) => !el.value.trim() ? M.phoneReq : phoneRe.test(el.value.trim()) ? "" : M.phone,
     "f-desc": (el) => el.value.trim().length >= 20 ? "" : M.desc,
     "f-consent": (el) => el.checked ? "" : M.consent,
     "f-file": (el) => {
@@ -186,7 +186,7 @@ const msgs = {
     fileInput.value = ""; showFile(); check("f-file"); fileInput.focus();
   });
 
-  // preselect a service when arriving with a hash, e.g. kontakt/#training from the Training page
+  // preselect a service when arriving with a hash, e.g. kontakt/#knx from a service page
   const pre = decodeURIComponent(location.hash.slice(1));
   const svc = $("f-service");
   if (pre && [...svc.options].some((o) => o.value === pre)) svc.value = pre;

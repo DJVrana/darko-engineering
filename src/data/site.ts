@@ -14,5 +14,5 @@ export const site = {
    * 'notice'  = no checkbox, a sentence linking to the privacy policy. Usual when the
    *             legal basis for answering enquiries is not consent (e.g. pre-contractual steps).
    */
-  privacyMode: 'consent' as 'consent' | 'notice',
+  privacyMode: 'notice' as 'consent' | 'notice',
 };

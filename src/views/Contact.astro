@@ -7,12 +7,8 @@ import { business, tel, isPreviewBuild } from '../data/business';
 import Missing from '../components/Missing.astro';
 
 const { lang } = Astro.props as { lang: Lang };
-// Enquiry languages and markets come from business.ts. Current page language first, then de, en, hr.
-const langNames = new Intl.DisplayNames([lang], { type: 'language' });
-const regionNames = new Intl.DisplayNames([lang], { type: 'region' });
-const order = [lang, ...(['de', 'en', 'hr'] as const).filter((l) => l !== lang)];
-const enquiryLangs = order.filter((l) => (business.contactLanguages.value as readonly string[]).includes(l)).map((l) => langNames.of(l)).join(', ');
-const markets = business.markets.value.map((c) => regionNames.of(c)).join(', ');
+const faq = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ q: t(lang, `faq.${n}q`), a: t(lang, `faq.${n}a`) }));
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const prep = [1, 2, 3, 4, 5, 6].map((n) => ({ title: t(lang, `ct2.p${n}t`), text: t(lang, `ct2.p${n}d`) }));
 ---
 <PageHeader lang={lang} page="contact" title={t(lang, 'ct2.title')} lead={t(lang, 'ct2.lead')} amb="glim-c" />
@@ -21,26 +17,17 @@ const prep = [1, 2, 3, 4, 5, 6].map((n) => ({ title: t(lang, `ct2.p${n}t`), text
   <div class="wrap ct-grid">
     <ContactForm lang={lang} />
 
-    <aside class="ct-info" aria-labelledby="h-info">
-      <h2 id="h-info">{t(lang, 'ct2.info.title')}</h2>
-      <dl>
-        {(business.email || isPreviewBuild) && <div>
-          <dt>{t(lang, 'ct.mail')}</dt>
-          <dd>{business.email ? <a href={`mailto:${business.email}`}>{business.email}</a> : <Missing label={t(lang, 'ct.mail')} />}</dd>
-        </div>}
-        {(business.phone || isPreviewBuild) && <div>
+    <aside class="ct-info" id="upiti" aria-labelledby="h-info">
+      <h2 id="h-info">{t(lang, 'ct2.gen.title')}</h2>
+      <p class="ct-gen">{t(lang, 'ct2.gen.text')}</p>
+      {business.email && <p class="ct-mail"><a href={`mailto:${business.email}`}>{business.email}</a></p>}
+      {business.email && <a class="btn btn-gold" href={`mailto:${business.email}`}>{t(lang, 'ct2.gen.btn')}</a>}
+      {(business.phone || isPreviewBuild) && <dl>
+        <div>
           <dt>{t(lang, 'ct.phone')}</dt>
           <dd>{business.phone ? <a href={`tel:${tel(business.phone)}`}>{business.phone}</a> : <Missing label={t(lang, 'ct.phone')} />}</dd>
-        </div>}
-        <div>
-          <dt>{t(lang, 'ct2.info.lang')}</dt>
-          <dd>{enquiryLangs}</dd>
         </div>
-        <div>
-          <dt>{t(lang, 'ct2.info.region')}</dt>
-          <dd>{markets}</dd>
-        </div>
-      </dl>
+      </dl>}
     </aside>
 
     <section class="ct-prep" aria-labelledby="h-prep">
@@ -52,3 +39,18 @@ const prep = [1, 2, 3, 4, 5, 6].map((n) => ({ title: t(lang, `ct2.p${n}t`), text
     </section>
   </div>
 </section>
+
+<section class="faq-sec" aria-labelledby="h-faq">
+  <div class="wrap">
+    <h2 id="h-faq">{t(lang, 'faq.title')}</h2>
+    <div class="faq">
+      {faq.map((f, i) => (
+        <details>
+          <summary><span class="no">{String(i + 1).padStart(2, '0')}</span><span class="q">{f.q}</span><span class="pm" aria-hidden="true"></span></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(faqLd)} />

@@ -97,3 +97,6 @@ Team profiles and the contact form are reported as warnings.
 - [ ] Education line: the "V. stupanj stručne spreme" level was left out on purpose (wording reads oddly for a faculty degree); confirm the final wording with Darko.
 - [ ] German/Austrian use of the word "Ingenieur": the DE pages say "Elektroplaner" and give the Croatian title "inženjer elektrotehnike" as held. Have this checked before the German launch.
 - [ ] Service pages "Typical applications" are generic examples of where such systems are used, not a list of past clients. Adjust if Darko prefers other examples.
+
+## Legal links (December 2026)
+- [ ] On request, the footer no longer links to the legal notice (Impressum) and privacy policy. For Germany and Austria an Impressum must be reachable from every page, and the contact form must point to the privacy policy (it still does, in one line under the form). Re-add both links (footer or another place visible on every page) before the real launch.
