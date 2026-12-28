@@ -1,6 +1,6 @@
 ---
 // Numbered process timeline. The conductor draws itself when scrolled into view and, while the
-// timeline stays on screen, replays slowly every few seconds (line and step nodes only; the text
+// timeline stays on screen, replays slowly: draw, hold, fade out, short pause, draw again (line and step nodes only; the text
 // stays put). No replay with prefers-reduced-motion.
 interface Props { steps: { title: string; text: string }[]; }
 const { steps } = Astro.props;
@@ -19,14 +19,32 @@ const { steps } = Astro.props;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('.tl:not([data-loop])').forEach((tl) => {
     tl.dataset.loop = '1';
+    // cycle: slow draw (~5.5 s) -> hold -> fade out -> 1 s pause -> draw again
     let vis = false, timer = 0;
-    const replay = () => {
-      if (!vis || document.hidden || !tl.classList.contains('in')) return;
-      tl.classList.add('tl-reset');
-      void tl.offsetWidth;                       // commit the reset before drawing again
-      requestAnimationFrame(() => tl.classList.remove('tl-reset'));
+    const wait = (ms, fn) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+    const draw = () => {
+      if (!vis || document.hidden) return;
+      tl.classList.remove('tl-reset');
+      wait(8000, fade);                          // draw time + hold
     };
-    const sync = () => { clearInterval(timer); if (vis && !document.hidden) timer = setInterval(replay, 7000); };
+    const fade = () => {
+      if (!vis || document.hidden) return;
+      tl.classList.add('tl-fade');
+      wait(1000, () => {
+        tl.classList.add('tl-reset');
+        tl.classList.remove('tl-fade');
+        void tl.offsetWidth;
+        wait(1000, draw);                         // pause before the next run
+      });
+    };
+    const sync = () => {
+      clearTimeout(timer);
+      if (!vis || document.hidden) return;
+      if (tl.classList.contains('tl-reset') || tl.classList.contains('tl-fade')) {
+        tl.classList.remove('tl-fade'); tl.classList.add('tl-reset'); void tl.offsetWidth; wait(400, draw);
+      } else if (tl.classList.contains('in')) wait(8000, fade);
+      else wait(500, sync);
+    };
     new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync(); }).observe(tl);
     document.addEventListener('visibilitychange', sync);
   });
