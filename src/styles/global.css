@@ -1067,3 +1067,19 @@ main{position:relative}
 }
 @keyframes gut-run{from{transform:translate3d(0,-100%,0)}to{transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){ .gut-run{display:none} }
+
+/* about: software in two rail groups */
+.rail-group{margin-top:48px}
+.rail-group.past{margin-top:20px}
+.rail-label{font:500 13px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.02em}
+.rail-group .din{margin-top:14px}
+.din-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rail-group.past .dev{border-style:dashed}
+.rail-group.past .din.in .led{background:#3A4D6B;box-shadow:none}
+@media (max-width:1180px){ .din-5{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:560px){ .din-5{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* timeline replay: line and nodes reset instantly, then draw again */
+.tl .node{transition:border-color .35s ease,color .35s ease;transition-delay:calc(var(--i) * 280ms)}
+.tl.tl-reset::after{transform:scaleX(0);transition:none}
+.tl.tl-reset .node{border-color:#45597A;color:var(--muted);transition:none}
+@media (max-width:980px){ .tl.tl-reset::after{transform:scaleY(0)} }

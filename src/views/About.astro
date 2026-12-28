@@ -15,7 +15,7 @@ const { lang } = Astro.props as { lang: Lang };
 const me = team[0];
 const facts = [1, 2, 3].map((n) => ({ n: t(lang, `ab.f${n}n`), t: t(lang, `ab.f${n}t`) }));
 const exp = [1, 2, 3].map((n) => ({ title: t(lang, `ab.exp.${n}t`), text: t(lang, `ab.exp.${n}d`) }));
-const areas = [[1, 3], [2, 2], [3, 2], [4, 2], [5, 2]].map(([n, c]) => ({
+const areas = [[1, 5], [2, 2], [3, 4], [4, 5], [5, 3]].map(([n, c]) => ({
   title: t(lang, `ab.ar.${n}t`), items: Array.from({ length: c }, (_, i) => t(lang, `ab.ar.${n}.${i + 1}`)),
 }));
 const coop = [1, 2, 3, 4, 5, 6].map((n) => t(lang, `ab.coop.${n}`));

@@ -1,31 +1,44 @@
 ---
-// Technologies shown as modular devices clipped onto a DIN rail.
+// Software shown as modular devices clipped onto DIN rails, in two groups:
+// tools in active use and earlier experience.
 import type { Lang } from '../i18n/config';
 import { t } from '../i18n/utils';
 const { lang } = Astro.props as { lang: Lang };
-const items: { name: string; cat: string; years?: string }[] = [
-  { name: 'EPLAN Electric P8', cat: 'ab.tech.cae', years: 'ab.tool.y10' },
-  { name: 'WSCAD', cat: 'ab.tech.cae', years: 'ab.tool.y15' },
-  { name: 'Siemens Desigo', cat: 'ab.tech.bms' },
-  { name: 'Siemens SIMATIC', cat: 'ab.tech.plc' },
-  { name: 'Siemens LOGO!', cat: 'ab.tech.relay' },
-  { name: 'Eaton / Moeller easy', cat: 'ab.tech.relay' },
-  { name: 'Schneider Zelio Logic', cat: 'ab.tech.relay' },
-  { name: 'Crouzet Millenium 3', cat: 'ab.tech.relay' },
+type Item = { name: string; desc: string; years?: string };
+const groups: { label: string; items: Item[] }[] = [
+  { label: 'ab.tool.active', items: [
+    { name: 'EPLAN Electric P8', desc: 'ab.tool.eplan', years: 'ab.tool.y10' },
+    { name: 'Eaton / Moeller easy', desc: 'ab.tool.easy' },
+    { name: 'Schneider Zelio Logic', desc: 'ab.tool.zelio' },
+    { name: 'Crouzet Millenium 3', desc: 'ab.tool.mill' },
+    { name: 'Siemens LOGO!', desc: 'ab.tool.logo' },
+  ] },
+  { label: 'ab.tool.past', items: [
+    { name: 'WSCAD', desc: 'ab.tool.wscad', years: 'ab.tool.y15' },
+  ] },
 ];
+let n = 0;
 ---
-<ul class="din">
-  {items.map((it, i) => (
-    <li class="mod" style={`--i:${i}`}>
-      <div class="dev">
-        <span class="terms" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="bmk">-A{i + 1}</span>
-        <b>{it.name}</b>
-        <small>{t(lang, it.cat)}</small>
-        {it.years && <em class="yrs">{t(lang, it.years)}</em>}
-        <span class="led" aria-hidden="true"></span>
-        <span class="terms bottom" aria-hidden="true"><i></i><i></i><i></i></span>
-      </div>
-    </li>
-  ))}
-</ul>
+{groups.map((g, gi) => (
+  <div class={`rail-group${gi ? ' past' : ''}`}>
+    <h3 class="rail-label">{t(lang, g.label)}</h3>
+    <ul class="din din-5">
+      {g.items.map((it) => {
+        const i = n++;
+        return (
+          <li class="mod" style={`--i:${i}`}>
+            <div class="dev">
+              <span class="terms" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="bmk">-A{i + 1}</span>
+              <b>{it.name}</b>
+              <small>{t(lang, it.desc)}</small>
+              {it.years && <em class="yrs">{t(lang, it.years)}</em>}
+              <span class="led" aria-hidden="true"></span>
+              <span class="terms bottom" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+))}

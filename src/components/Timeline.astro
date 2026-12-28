@@ -1,5 +1,7 @@
 ---
-// Numbered process timeline. The conductor draws itself when scrolled into view.
+// Numbered process timeline. The conductor draws itself when scrolled into view and, while the
+// timeline stays on screen, replays slowly every few seconds (line and step nodes only; the text
+// stays put). No replay with prefers-reduced-motion.
 interface Props { steps: { title: string; text: string }[]; }
 const { steps } = Astro.props;
 ---
@@ -12,3 +14,21 @@ const { steps } = Astro.props;
     </li>
   ))}
 </ol>
+<script is:inline>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.tl:not([data-loop])').forEach((tl) => {
+    tl.dataset.loop = '1';
+    let vis = false, timer = 0;
+    const replay = () => {
+      if (!vis || document.hidden || !tl.classList.contains('in')) return;
+      tl.classList.add('tl-reset');
+      void tl.offsetWidth;                       // commit the reset before drawing again
+      requestAnimationFrame(() => tl.classList.remove('tl-reset'));
+    };
+    const sync = () => { clearInterval(timer); if (vis && !document.hidden) timer = setInterval(replay, 7000); };
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync(); }).observe(tl);
+    document.addEventListener('visibilitychange', sync);
+  });
+})();
+</script>
