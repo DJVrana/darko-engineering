@@ -1,0 +1,44 @@
+---
+// Very wide screens only (≥ 1880 px): faint drawing-sheet fragments in the empty side margins,
+// with a slow gold pulse running down each margin's main conductor. Pure decoration, behind no
+// content, hidden from assistive tech; pulses off with prefers-reduced-motion.
+const sides = [
+  { cls: 'gut gut-l', id: 'gp-l', tag: '=GRO +EA1', tags: ['-QF0', '-X1', '-K1', '-F1'] },
+  { cls: 'gut gut-r', id: 'gp-r', tag: '=RO1 +EA2', tags: ['-Q1', '-X2', '-T1', '-A1'] },
+];
+---
+{sides.map((s) => (
+  <div class={s.cls} aria-hidden="true">
+    <svg class="gut-art" width="100%" height="100%">
+      <defs>
+        <pattern id={s.id} width="200" height="960" patternUnits="userSpaceOnUse">
+          {/* main conductor and branch circuits */}
+          <path class="gl" d="M100 0V960" />
+          <path class="gl" d="M100 120H40V220M100 120H160V180" />
+          <circle class="gl" cx="40" cy="232" r="10" /><circle class="gl" cx="160" cy="192" r="10" />
+          {/* breaker */}
+          <path class="gl" d="M100 300v14l12 22M100 344v16" /><path class="gl" d="M92 306l16 16M108 306l-16 16" />
+          {/* contactor coil and contact */}
+          <rect class="gl" x="132" y="420" width="30" height="22" /><path class="gl" d="M100 431h32M147 442v40" />
+          <path class="gl" d="M100 520v16l-12 18M100 562v18" />
+          {/* terminals */}
+          <circle class="gl" cx="100" cy="640" r="5" /><circle class="gl" cx="100" cy="660" r="5" /><circle class="gl" cx="100" cy="680" r="5" />
+          {/* dimension line */}
+          <path class="gd" d="M24 760V900M18 760h12M18 900h12M24 760l-4 10M24 760l4 10M24 900l-4-10M24 900l4-10" />
+          {/* busbar stub and title strip */}
+          <path class="gg" d="M60 820H180" />
+          <rect class="gl" x="46" y="880" width="132" height="44" />
+          <text x="112" y="300" class="gt">{s.tags[0]}</text>
+          <text x="58" y="210" class="gt">{s.tags[1]}</text>
+          <text x="168" y="414" class="gt">{s.tags[2]}</text>
+          <text x="112" y="548" class="gt">{s.tags[3]}</text>
+          <text x="54" y="898" class="gt">{s.tag}</text>
+          <text x="54" y="914" class="gt">400/230 V</text>
+          <text x="30" y="836" class="gt">1850</text>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${s.id})`} />
+    </svg>
+    <span class="gut-run"><i></i></span>
+  </div>
+))}

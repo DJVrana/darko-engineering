@@ -1047,3 +1047,25 @@ a.more{display:inline-block;color:var(--gold);text-decoration:none;border-bottom
   .prog-led::after{animation:none;opacity:.6}
   .ca-wire i{display:none}
 }
+
+/* ---------- very wide screens: wider content, drawing fragments in the side margins ---------- */
+main{position:relative}
+.gut{display:none}
+@media (min-width:1800px){ :root{--wrap:1440px} }
+@media (min-width:2300px){ :root{--wrap:1560px} }
+@media (min-width:1880px){
+  .gut{display:block;position:absolute;top:0;bottom:0;width:200px;pointer-events:none;z-index:0}
+  .gut-l{left:calc((100% - var(--wrap)) / 4 - 100px)}
+  .gut-r{right:calc((100% - var(--wrap)) / 4 - 100px)}
+  .gut-art{display:block;position:absolute;inset:0}
+  .gut .gl,.gut .gd{fill:none;stroke:#243652;stroke-width:1.3}
+  .gut .gd{stroke-dasharray:4 4}
+  .gut .gg{fill:none;stroke:var(--gold);stroke-width:3;opacity:.28}
+  .gut .gt{fill:#3A4F72;font:11px "IBM Plex Mono",monospace}
+  .gut-run{position:absolute;left:99px;top:0;bottom:0;width:2px;overflow:hidden}
+  .gut-run i{position:absolute;left:0;top:0;width:2px;height:100%;will-change:transform;animation:gut-run 46s linear infinite}
+  .gut-r .gut-run i{animation-delay:-23s}
+  .gut-run i::after{content:"";position:absolute;left:0;bottom:0;width:2px;height:140px;background:linear-gradient(rgba(227,169,59,0),rgba(255,226,160,.75))}
+}
+@keyframes gut-run{from{transform:translate3d(0,-100%,0)}to{transform:translate3d(0,0,0)}}
+@media (prefers-reduced-motion:reduce){ .gut-run{display:none} }
