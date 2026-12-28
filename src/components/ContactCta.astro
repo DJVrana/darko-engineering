@@ -4,6 +4,7 @@ import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 import { business, tel } from '../data/business';
 import Missing from './Missing.astro';
+import CtaArt from './ambient/CtaArt.astro';
 interface Props { lang: Lang; title?: string; intro?: string; button?: string; buttonHash?: string; }
 const { lang } = Astro.props;
 const title = Astro.props.title ?? t(lang, 'ct.title');
@@ -12,6 +13,7 @@ const intro = Astro.props.intro ?? t(lang, 'ct.intro');
 const button = Astro.props.button ?? (!business.email && !business.phone ? t(lang, 'cta.send') : undefined);
 const buttonHash = Astro.props.buttonHash ?? '';
 ---
+<div class="cta-band" data-amb="cta">
 <div class="cta">
   <div>
     <h2 id="h-ct">{title}</h2>
@@ -27,4 +29,6 @@ const buttonHash = Astro.props.buttonHash ?? '';
       ? <div><small>{t(lang, 'ct.phone')}</small><a href={`tel:${tel(business.phone)}`}>{business.phone}</a></div>
       : <Missing label={t(lang, 'ct.phone')} />}
   </div>
+</div>
+  <CtaArt lang={lang} />
 </div>

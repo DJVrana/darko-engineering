@@ -3,9 +3,8 @@ import PageHeader from '../components/PageHeader.astro';
 import ControlCircuit from '../components/ControlCircuit.astro';
 import DistributionDiagram from '../components/DistributionDiagram.astro';
 import AtsDiagram from '../components/AtsDiagram.astro';
-import DocGallery from '../components/DocGallery.astro';
 import Ticks from '../components/Ticks.astro';
-import Card from '../components/Card.astro';
+import ProgChips from '../components/ProgChips.astro';
 import Button from '../components/Button.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ContactCta from '../components/ContactCta.astro';
@@ -16,9 +15,8 @@ import { icons, serviceHref, type ServiceKey } from '../data/services';
 const { lang } = Astro.props as { lang: Lang };
 const list = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => t(lang, `${prefix}.i${i + 1}`));
 const docs = [1, 2, 3, 4, 5, 6].map((n) => ({ no: String(n).padStart(2, '0'), title: t(lang, `srv.doc.${n}t`), text: t(lang, `srv.doc.${n}d`) }));
-const controllers = ['Siemens LOGO!', 'Eaton / Moeller easy', 'Schneider Zelio Logic', 'Crouzet Millenium 3'];
 const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[] = [
-  { key: 'bms', title: t(lang, 'srv.bms.title'), intro: t(lang, 'srv.bms.intro'), items: list('srv.bms', 5) },
+  { key: 'bms', title: t(lang, 'srv.bms.title'), intro: t(lang, 'srv.bms.intro'), items: list('srv.bms', 4) },
   { key: 'ind', title: t(lang, 'srv.ind.title'), intro: t(lang, 'srv.ind.intro'), items: list('srv.ind', 4) },
   { key: 'knx', title: t(lang, 'srv.knx.title'), intro: t(lang, 'srv.knx.intro'), items: [1, 2, 3, 5].map((n) => t(lang, `sp.knx.i${n}`)) },
 ];
@@ -57,7 +55,7 @@ const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[]
 </section>
 
 <!-- 4. Power distribution -->
-<section class="tight" aria-labelledby="h-pwr">
+<section aria-labelledby="h-pwr">
   <div class="wrap sv-split">
     <div>
       <h2 id="h-pwr">{t(lang, 'srv.pwr.title')}</h2>
@@ -106,7 +104,6 @@ const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[]
         <li><span class="no">{d.no}</span><h3>{d.title}</h3><p>{d.text}</p></li>
       ))}
     </ol>
-    <DocGallery lang={lang} id="gal-svc" />
   </div>
 </section>
 
@@ -120,9 +117,7 @@ const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[]
         <div class="sv-more"><Button href={serviceHref('relay', lang)} variant="line">{t(lang, 'svc.more')}<span class="sr-only">: {t(lang, 'srv.rel.title')}</span></Button></div>
         <a class="more" href={href('training', lang, lang)}>{t(lang, 'srv.rel.link')}</a>
       </div>
-      <div class="brands">
-        {controllers.map((c) => <Card title={c} />)}
-      </div>
+      <ProgChips lang={lang} />
     </div>
   </div>
 </section>

@@ -1,0 +1,16 @@
+---
+// "Application programming" tag floating above the four controller families, wired to them like a
+// bus: a signal runs down from the tag and each controller lights up in turn. Transform/opacity only,
+// runs only while on screen (amb-run), static with prefers-reduced-motion.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+const controllers = ['Siemens LOGO!', 'Eaton / Moeller easy', 'Schneider Zelio Logic', 'Crouzet Millenium 3'];
+---
+<div class="prog" data-amb="prog">
+  <p class="prog-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></svg>{t(lang, 'rel.prog')}</p>
+  <div class="prog-wire" aria-hidden="true"><i></i></div>
+  <ul class="prog-list">
+    {controllers.map((c, i) => <li style={`--i:${i}`}><span class="prog-led" aria-hidden="true"></span>{c}</li>)}
+  </ul>
+</div>

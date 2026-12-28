@@ -3,7 +3,6 @@ import AtsDiagram from '../components/AtsDiagram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
 import DocIndex from '../components/DocIndex.astro';
-import DocGallery from '../components/DocGallery.astro';
 import RelaysPanel from '../components/RelaysPanel.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Button from '../components/Button.astro';
@@ -11,7 +10,6 @@ import HeroSignal from '../components/ambient/HeroSignal.astro';
 import HeroPulse from '../components/ambient/HeroPulse.astro';
 import ZoneFrame from '../components/ambient/ZoneFrame.astro';
 import DocFloat from '../components/ambient/DocFloat.astro';
-import CtaArt from '../components/ambient/CtaArt.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 const { lang } = Astro.props as { lang: Lang };
@@ -56,7 +54,6 @@ const why = [
     </div>
     <DocIndex lang={lang} />
   </div>
-  <div class="wrap deliv-gal"><DocGallery lang={lang} id="gal-home" sheets={['schema', 'bom', 'cables', 'terminals', 'layout']} /></div>
 </section>
 
 <section id="releji" aria-labelledby="h-rel" data-amb="logic">
@@ -93,11 +90,6 @@ const why = [
   </div>
 </section>
 
-<section id="kontakt" class="cta-sec" aria-labelledby="h-ct" data-amb="cta">
-  <div class="wrap">
-    <div class="cta-band">
-      <ContactCta lang={lang} />
-      <CtaArt lang={lang} />
-    </div>
-  </div>
+<section id="kontakt" class="cta-sec" aria-labelledby="h-ct">
+  <div class="wrap"><ContactCta lang={lang} /></div>
 </section>

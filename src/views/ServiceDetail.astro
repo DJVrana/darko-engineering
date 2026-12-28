@@ -4,10 +4,9 @@
 import PageHeader from '../components/PageHeader.astro';
 import Ticks from '../components/Ticks.astro';
 import Button from '../components/Button.astro';
-import Card from '../components/Card.astro';
+import ProgChips from '../components/ProgChips.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ContactCta from '../components/ContactCta.astro';
-import DocGallery from '../components/DocGallery.astro';
 import ControlCircuit from '../components/ControlCircuit.astro';
 import DistributionDiagram from '../components/DistributionDiagram.astro';
 import AtsDiagram from '../components/AtsDiagram.astro';
@@ -22,7 +21,6 @@ const k = service.key;
 const sp = (s: string) => t(lang, `sp.${k}.${s}`);
 const apps = [1, 2, 3, 4].map((n) => sp(`a${n}`));
 const others = services.filter((s) => s.key !== k);
-const controllers = ['Siemens LOGO!', 'Eaton / Moeller easy', 'Schneider Zelio Logic', 'Crouzet Millenium 3'];
 const crumbs = [
   { label: t(lang, 'nav.home'), href: href('home', lang, lang) },
   { label: t(lang, 'nav.services'), href: href('services', lang, lang) },
@@ -55,7 +53,7 @@ const crumbs = [
       {k === 'relay' && (
         <div class="sd-relay">
           <FbdDiagram lang={lang} />
-          <div class="brands">{controllers.map((c) => <Card title={c} text={t(lang, 'rel.prog')} />)}</div>
+          <ProgChips lang={lang} />
         </div>
       )}
     </div>
@@ -72,7 +70,11 @@ const crumbs = [
 <section class="sv-docs-sec" aria-labelledby="h-sd-doc">
   <div class="wrap">
     <SectionHeading id="h-sd-doc" title={t(lang, 'sp.docs.title')} intro={t(lang, 'sp.docs.intro')} />
-    <DocGallery lang={lang} id={`gal-${k}`} />
+    <ol class="sv-docs">
+      {[1, 2, 3, 4, 5, 6].map((n) => (
+        <li><span class="no">{String(n).padStart(2, '0')}</span><h3>{t(lang, `srv.doc.${n}t`)}</h3><p>{t(lang, `srv.doc.${n}d`)}</p></li>
+      ))}
+    </ol>
   </div>
 </section>
 
