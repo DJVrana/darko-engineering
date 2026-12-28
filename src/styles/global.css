@@ -922,23 +922,26 @@ a.more{display:inline-block;color:var(--gold);text-decoration:none;border-bottom
 .cta-band{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:56px;
   background:radial-gradient(120% 140% at 100% 0%,rgba(227,169,59,.10),transparent 55%),linear-gradient(180deg,#132036,#0F192B)}
 .cta-band .cta{padding-top:0;border-top:0;flex-direction:column;align-items:flex-start;gap:28px}
-.cta-art{position:relative;display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:0;min-height:230px}
+.cta-art{position:relative;display:grid;grid-template-columns:minmax(0,220px) 56px 96px;justify-content:center;align-items:center;padding:52px 0;width:100%}
 .ca-in{display:grid;gap:12px}
 .ca-doc{display:flex;align-items:center;gap:10px;border:1px solid #2F4363;background:#0D1627;border-radius:8px;padding:12px 14px;font-size:14.5px;color:#C9D2DF;
-  animation:ca-in 9s var(--ease-out) infinite both}
+  animation:9s var(--ease-out) infinite both}
 .ca-doc svg,.ca-stamp svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ca-d2{animation-delay:.5s}.ca-d3{animation-delay:1s}
+.ca-d1{animation-name:ca-d1}.ca-d2{animation-name:ca-d2}.ca-d3{animation-name:ca-d3}
 .ca-wire{height:2px;background:var(--rule);position:relative;overflow:hidden}
 .ca-wire i{position:absolute;left:0;top:0;width:16px;height:2px;background:var(--gold);box-shadow:0 0 8px rgba(227,169,59,.8);animation:ca-wire 9s linear infinite both}
-.ca-out{display:grid;justify-items:center;gap:14px}
+.ca-out{position:relative;display:grid;justify-items:center}
 .ca-sheet{width:96px;height:120px;border:1px solid #2F4363;border-radius:6px;background:#0D1627;display:grid;align-content:start;gap:10px;padding:16px 14px}
 .ca-sheet i{display:block;height:3px;border-radius:2px;background:#2F4363}
 .ca-sheet i:nth-child(1){width:80%}.ca-sheet i:nth-child(3){width:60%}
-.ca-stamp{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:600;font-size:14.5px;animation:ca-stamp 9s var(--ease-out) infinite both}
+.ca-stamp{position:absolute;top:calc(100% + 14px);left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:600;font-size:14.5px;white-space:nowrap;animation:ca-stamp 9s var(--ease-out) infinite both}
 .ca-stamp svg{stroke:var(--ink);stroke-width:2.4}
-@keyframes ca-in{0%{opacity:0;transform:translate3d(-18px,0,0)}8%,82%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,0,0)}}
-@keyframes ca-wire{0%,18%{transform:translate3d(-20px,0,0);opacity:0}20%{opacity:1}34%{transform:translate3d(44px,0,0);opacity:1}36%,100%{opacity:0;transform:translate3d(44px,0,0)}}
-@keyframes ca-stamp{0%,34%{opacity:0;transform:scale(.8)}40%,84%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+/* in: top to bottom; out: bottom to top (stamp, then list from the last item up) */
+@keyframes ca-d1{0%{opacity:0;transform:translate3d(0,-12px,0)}8%,89%{opacity:1;transform:none}95%,100%{opacity:0;transform:translate3d(0,-10px,0)}}
+@keyframes ca-d2{0%,5%{opacity:0;transform:translate3d(0,-12px,0)}13%,86%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate3d(0,-10px,0)}}
+@keyframes ca-d3{0%,10%{opacity:0;transform:translate3d(0,-12px,0)}18%,83%{opacity:1;transform:none}89%,100%{opacity:0;transform:translate3d(0,-10px,0)}}
+@keyframes ca-wire{0%,20%{transform:translate3d(-20px,0,0);opacity:0}22%{opacity:1}36%{transform:translate3d(60px,0,0);opacity:1}38%,100%{opacity:0;transform:translate3d(60px,0,0)}}
+@keyframes ca-stamp{0%,36%{opacity:0;transform:scale(.8)}42%,78%{opacity:1;transform:none}84%,100%{opacity:0;transform:translate3d(0,-8px,0)}}
 [data-amb]:not(.amb-run) .ca-doc,[data-amb]:not(.amb-run) .ca-wire i,[data-amb]:not(.amb-run) .ca-stamp{animation-play-state:paused}
 
 /* ---------- service detail pages ---------- */
@@ -1035,7 +1038,9 @@ a.more{display:inline-block;color:var(--gold);text-decoration:none;border-bottom
   .prog-list li::before{display:none}
   .prog-list li{font-size:16px;padding:15px 16px}
   .edu,.cta-band{padding:30px 20px}
-  .cta-art{grid-template-columns:1fr 24px 96px;min-height:0}
+  .cta-art{grid-template-columns:minmax(0,190px) 26px 84px}
+  .ca-stamp{font-size:13.5px;padding:8px 12px;gap:6px}
+  .ca-sheet{width:84px;height:106px}
   .ca-doc{font-size:13px;padding:10px 12px}
   .ab-facts{grid-template-columns:minmax(0,1fr)}
   .ab-facts div{padding:16px 0 0;display:flex;align-items:baseline;gap:14px}

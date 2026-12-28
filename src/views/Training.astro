@@ -13,7 +13,7 @@ import { t, href } from '../i18n/utils';
 const { lang } = Astro.props as { lang: Lang };
 const contactTraining = href('contact', lang, lang, '#upiti');
 const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => t(lang, `tr.ep.s${n}`));
-const topics = [1, 2, 3, 4, 5, 6].map((n) => t(lang, `tr.rl.t${n}`));
+const topics = Array.from({ length: 12 }, (_, i) => t(lang, `tr.rl.t${i + 1}`));
 const individual = [1, 2, 3, 4, 5].map((n) => t(lang, `tr.in.i${n}`));
 const who = [1, 2, 3, 4, 5].map((n) => ({ title: t(lang, `tr.wh.${n}t`), text: t(lang, `tr.wh.${n}d`) }));
 const icons = [

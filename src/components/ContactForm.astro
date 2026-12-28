@@ -108,9 +108,7 @@ const msgs = {
         </label>
         <p class="err" id="e-consent"></p>
       </div>
-    ) : (
-      <p class="field privacy-note">{t(lang, 'ct2.notice.a')}<a href={href('privacy', lang, lang)}>{t(lang, 'ct2.notice.link')}</a>{t(lang, 'ct2.notice.b')}</p>
-    )}
+    ) : null}
 
     <!-- spam trap: hidden from people, bots tend to fill it -->
     <div class="hp" aria-hidden="true">
