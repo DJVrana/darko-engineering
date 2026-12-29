@@ -100,3 +100,6 @@ Team profiles and the contact form are reported as warnings.
 
 ## Legal links (December 2026)
 - [ ] On request, the footer no longer links to the legal notice (Impressum) and privacy policy. For Germany and Austria an Impressum must be reachable from every page, and the contact form must point to the privacy policy (it still does, in one line under the form). Re-add both links (footer or another place visible on every page) before the real launch.
+
+## Review drafts
+- [ ] The sample projects and articles are drafts (`draft: true`). The GitHub staging build shows them (REVIEW_DRAFTS=1); production never does. Set `draft: false` on the ones that are approved, and remove REVIEW_DRAFTS from the workflow at launch.

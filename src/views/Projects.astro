@@ -7,12 +7,12 @@ import Button from '../components/Button.astro';
 import ContactCta from '../components/ContactCta.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
-import { getProjects, showDrafts } from '../data/projects';
+import { getProjects, showDrafts, reviewDrafts } from '../data/projects';
 
 const { lang } = Astro.props as { lang: Lang };
 const all = await getProjects(lang);
 // In the preview build, review drafts are shown like published entries (production never loads them).
-const published = all.filter((p) => !p.data.example && (showDrafts || !p.data.draft));
+const published = all.filter((p) => !p.data.example && (reviewDrafts || !p.data.draft));
 const drafts = all.filter((p) => p.data.example);
 ---
 <section class="page-head tr-head" aria-labelledby="h1" data-amb="head">

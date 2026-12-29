@@ -10,10 +10,13 @@ export type Article = {
 };
 
 export const showDrafts = process.env.SHOW_DRAFTS === '1';
+// REVIEW_DRAFTS=1 (GitHub staging) shows review drafts like published entries, but never
+// the development examples. Production and launch builds leave it unset.
+export const reviewDrafts = showDrafts || process.env.REVIEW_DRAFTS === '1';
 const folderOf = (id: string) => id.split('/')[0];
 
 export async function getArticles(): Promise<Article[]> {
-  const metas = await getCollection('blogMeta', ({ data }) => showDrafts || (!data.draft && !data.example));
+  const metas = await getCollection('blogMeta', ({ data }) => showDrafts || (!data.example && (reviewDrafts || !data.draft)));
   const texts = await getCollection('blogText');
   return metas
     .map((m) => {
