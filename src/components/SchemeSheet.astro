@@ -1,18 +1,139 @@
 ---
-// A real EPLAN schematic page (converted from the PDF to SVG and recoloured to the site palette;
-// geometry and text untouched), shown on a drawing sheet with a link to the full-size file.
+// Slideshow of real EPLAN pages (dark, recoloured SVGs) on a drawing sheet. Swipe, arrows or
+// dots change the page; it also advances slowly on its own while visible and untouched.
+// Clicking a page opens it on the same page in a dialog, in its original colours on white,
+// with a zoom toggle, page arrows and a link to the original PDF.
 import type { Lang } from '../i18n/config';
 import { t, assetHref } from '../i18n/utils';
-interface Props { lang: Lang; src: string; prefix: string; w: number; h: number; depth?: number }
-const { lang, src, prefix, w, h, depth = 1 } = Astro.props;
-const url = assetHref(src, lang, depth);
+import type { SchemePage } from '../data/schemes';
+interface Props { lang: Lang; pages: SchemePage[]; depth?: number }
+const { lang, pages, depth = 1 } = Astro.props;
+const a = (p: string) => assetHref(p, lang, depth);
+const n = pages.length;
+const label = (i: number) => t(lang, 'sp.sch.go').replace('{n}', String(i + 1)).replace('{t}', String(n));
+const data = JSON.stringify(pages.map((p) => ({ light: a(p.light), pdf: a(p.pdf), alt: t(lang, `${p.prefix}.alt`), cap: t(lang, `${p.prefix}.cap`) })));
 ---
-<figure class="sheet sheet-scheme">
-  <a href={url} target="_blank" rel="noopener" class="sch-link">
-    <img src={url} alt={t(lang, `${prefix}.alt`)} width={w} height={h} loading="lazy" decoding="async" />
-  </a>
-  <figcaption>
-    <p>{t(lang, `${prefix}.cap`)}</p>
-    <a href={url} target="_blank" rel="noopener">{t(lang, `${prefix}.open`)}</a>
-  </figcaption>
-</figure>
+<div class="sch" data-sch={data} data-amb="sch">
+  <div class="sheet sch-sheet">
+    <div class="sch-track" tabindex="0" aria-label={t(lang, 'sp.ind.sch.alt')}>
+      {pages.map((p, i) => (
+        <div class="sch-slide" role="group" aria-roledescription="slide" aria-label={label(i)}>
+          <button type="button" class="sch-open" data-i={i} aria-label={`${t(lang, 'sp.ind.sch.open')}: ${label(i)}`}>
+            <img src={a(p.dark)} alt={t(lang, `${p.prefix}.alt`)} width={p.w} height={p.h} loading="lazy" decoding="async" />
+          </button>
+        </div>
+      ))}
+    </div>
+    {n > 1 && (
+      <div class="sch-ctl">
+        <button type="button" class="sch-arw" data-go="-1" aria-label={t(lang, 'sp.sch.prev')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="sch-dots">
+          {pages.map((_, i) => <button type="button" class="sch-dot" data-to={i} aria-label={label(i)} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+        <button type="button" class="sch-arw" data-go="1" aria-label={t(lang, 'sp.sch.next')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="sch-count" aria-live="polite">1 / {n}</span>
+      </div>
+    )}
+    <div class="sch-cap">
+      <p>{t(lang, `${pages[0].prefix}.cap`)}</p>
+      <button type="button" class="sch-open sch-openlink" data-i="cur">{t(lang, 'sp.ind.sch.open')}</button>
+    </div>
+  </div>
+  <dialog class="sch-box" aria-label={t(lang, 'sp.ind.sch.alt')}>
+    <div class="sch-bar">
+      <span class="sch-bcount"></span>
+      <span class="sch-hint">{t(lang, 'sp.sch.zoom')}</span>
+      <a class="sch-pdf" href={a(pages[0].pdf)} target="_blank" rel="noopener">{t(lang, 'sp.sch.pdf')}</a>
+      <button type="button" class="sch-x" aria-label={t(lang, 'sp.sch.close')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sch-view"><img class="sch-big" alt="" /></div>
+    {n > 1 && <button type="button" class="sch-arw sch-bprev" aria-label={t(lang, 'sp.sch.prev')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>}
+    {n > 1 && <button type="button" class="sch-arw sch-bnext" aria-label={t(lang, 'sp.sch.next')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>}
+  </dialog>
+</div>
+<script is:inline>
+(() => {
+  document.querySelectorAll('[data-sch]:not([data-ready])').forEach((root) => {
+    root.dataset.ready = '1';
+    const pages = JSON.parse(root.dataset.sch);
+    const n = pages.length;
+    const track = root.querySelector('.sch-track');
+    const dots = [...root.querySelectorAll('.sch-dot')];
+    const count = root.querySelector('.sch-count');
+    const box = root.querySelector('.sch-box');
+    const big = root.querySelector('.sch-big');
+    const view = root.querySelector('.sch-view');
+    const bcount = root.querySelector('.sch-bcount');
+    const pdf = root.querySelector('.sch-pdf');
+    const cap = root.querySelector('.sch-cap p');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, boxI = 0, timer = 0, hold = false;
+
+    const go = (i, smooth = true) => {
+      cur = (i + n) % n;
+      track.scrollTo({ left: cur * track.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+      mark();
+    };
+    const mark = () => {
+      dots.forEach((d, j) => (j === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      if (cap && cap.textContent !== pages[cur].cap) cap.textContent = pages[cur].cap;
+      if (count) count.textContent = `${cur + 1} / ${n}`;
+    };
+    let st = 0;
+    track.addEventListener('scroll', () => {
+      clearTimeout(st);
+      st = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; mark(); } }, 80);
+    }, { passive: true });
+    root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { go(cur + +b.dataset.go); pause(); }));
+    dots.forEach((d) => d.addEventListener('click', () => { go(+d.dataset.to); pause(); }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); pause(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); pause(); }
+    });
+
+    // slow auto-advance while visible and untouched
+    const tick = () => { if (!hold && root.classList.contains('amb-run') && !box.open && !document.hidden) go(cur + 1); };
+    const start = () => { if (!reduce && n > 1) { clearInterval(timer); timer = setInterval(tick, 6000); } };
+    const pause = () => { hold = true; clearInterval(timer); setTimeout(() => { hold = false; start(); }, 12000); };
+    root.addEventListener('pointerenter', () => { hold = true; });
+    root.addEventListener('pointerleave', () => { hold = false; });
+    root.addEventListener('focusin', () => { hold = true; });
+    root.addEventListener('focusout', () => { hold = false; });
+    track.addEventListener('touchstart', pause, { passive: true });
+    start();
+
+    // full-size view on white, same page
+    const show = (i) => {
+      boxI = (i + n) % n;
+      const p = pages[boxI];
+      big.src = p.light; big.alt = p.alt;
+      pdf.href = p.pdf;
+      bcount.textContent = n > 1 ? `${boxI + 1} / ${n}` : '';
+      view.classList.remove('zoom'); view.scrollTo(0, 0);
+    };
+    root.querySelectorAll('.sch-open').forEach((b) => b.addEventListener('click', () => {
+      show(b.dataset.i === 'cur' ? cur : +b.dataset.i);
+      box.showModal();
+      document.documentElement.classList.add('sch-lock');
+    }));
+    box.addEventListener('close', () => { document.documentElement.classList.remove('sch-lock'); go(boxI, false); });
+    root.querySelector('.sch-x').addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+    big.addEventListener('click', (e) => {
+      const r = big.getBoundingClientRect();
+      const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      view.classList.toggle('zoom');
+      if (view.classList.contains('zoom')) {
+        requestAnimationFrame(() => view.scrollTo(fx * view.scrollWidth - view.clientWidth / 2, fy * view.scrollHeight - view.clientHeight / 2));
+      }
+    });
+    root.querySelector('.sch-bprev')?.addEventListener('click', () => show(boxI - 1));
+    root.querySelector('.sch-bnext')?.addEventListener('click', () => show(boxI + 1));
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(boxI + 1);
+      if (e.key === 'ArrowLeft') show(boxI - 1);
+    });
+    addEventListener('resize', () => track.scrollTo({ left: cur * track.clientWidth }));
+  });
+})();
+</script>

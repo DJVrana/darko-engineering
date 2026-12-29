@@ -1179,13 +1179,48 @@ main{position:relative}
   .sv-trio .sv-card h2{margin-top:6px}
 }
 
-/* Real EPLAN page on the industrial automation service page */
-.sheet-scheme{margin:0;padding:10px}
-.sheet-scheme .sch-link{display:block;border-radius:3px;overflow:hidden;cursor:zoom-in}
-.sheet-scheme img{display:block;width:100%;height:auto}
-.sheet-scheme figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px 28px;flex-wrap:wrap;padding:14px 6px 4px}
-.sheet-scheme figcaption p{margin:0;color:var(--muted);font-size:15px;max-width:76ch}
-.sheet-scheme figcaption a{color:var(--gold);font-weight:600;font-size:15px;white-space:nowrap}
+/* Slideshow of real EPLAN pages + full-size view on white */
+.sch-sheet{margin:0;padding:10px}
+.sch-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:3px;overscroll-behavior-x:contain}
+.sch-track::-webkit-scrollbar{display:none}
+.sch-track:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sch-slide{flex:0 0 100%;scroll-snap-align:start}
+.sch-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:3px}
+.sch-open img{display:block;width:100%;height:auto}
+.sch-ctl{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 0 2px;position:relative}
+.sch-arw{width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:#0D1627;color:var(--paper);display:grid;place-items:center;cursor:pointer;transition:border-color .2s ease}
+.sch-arw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){ .sch-arw:hover{border-color:var(--gold)} }
+.sch-dots{display:flex;gap:4px}
+.sch-dot{width:24px;height:24px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.sch-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#2F4363;transition:background .25s ease,transform .25s ease}
+.sch-dot[aria-current]::before{background:var(--gold);transform:scale(1.25)}
+.sch-count{position:absolute;right:6px;font:500 13px "IBM Plex Mono",monospace;color:var(--muted)}
+.sch-cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px 28px;flex-wrap:wrap;padding:12px 6px 4px}
+.sch-cap p{margin:0;color:var(--muted);font-size:15px;max-width:76ch}
+.sch-openlink{width:auto;color:var(--gold);font-family:inherit;font-size:15px;font-weight:600;line-height:1.4;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.sch-box{width:min(96vw,1500px);height:min(92vh,1100px);max-width:none;max-height:none;padding:0;border:0;border-radius:8px;background:#fff;color:#111;overflow:hidden}
+.sch-box[open]{display:flex;flex-direction:column}
+.sch-box::backdrop{background:rgba(6,10,18,.82)}
+html.sch-lock{overflow:hidden}
+.sch-bar{display:flex;align-items:center;gap:18px;padding:10px 12px 10px 18px;border-bottom:1px solid #E2E5EA;font-size:14px}
+.sch-bcount{font:500 13px "IBM Plex Mono",monospace;color:#444}
+.sch-hint{color:#666;margin-right:auto}
+.sch-pdf{color:#0E1726;font-weight:600}
+.sch-x{width:40px;height:40px;border:0;border-radius:50%;background:#F1F3F6;color:#0E1726;display:grid;place-items:center;cursor:pointer}
+.sch-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sch-view{flex:1;overflow:auto;display:grid;place-items:center;padding:16px;background:#fff}
+.sch-big{display:block;max-width:100%;max-height:100%;width:auto;height:auto;cursor:zoom-in}
+.sch-view.zoom{display:block;place-items:initial}
+.sch-view.zoom .sch-big{max-width:none;max-height:none;width:260%;cursor:zoom-out}
+.sch-box .sch-bprev,.sch-box .sch-bnext{position:absolute;top:50%;margin-top:-20px;background:#0E1726;border-color:#0E1726}
+.sch-box .sch-bprev{left:12px}.sch-box .sch-bnext{right:12px}
+@media (max-width:640px){
+  .sch-hint{display:none}
+  .sch-count{display:none}
+  .sch-box{width:100vw;height:100dvh;border-radius:0}
+  .sch-view.zoom .sch-big{width:420%}
+}
 
 /* "Other services" on service pages: each tile drifts a few pixels on its own slow path */
 .sd-others li{animation:od-a 7s ease-in-out infinite;animation-delay:calc(var(--i) * -1.3s)}

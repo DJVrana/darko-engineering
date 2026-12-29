@@ -12,6 +12,7 @@ import DistributionDiagram from '../components/DistributionDiagram.astro';
 import AtsDiagram from '../components/AtsDiagram.astro';
 import PfcDiagram from '../components/PfcDiagram.astro';
 import SchemeSheet from '../components/SchemeSheet.astro';
+import { schemes } from '../data/schemes';
 import FbdDiagram from '../components/FbdDiagram.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
@@ -49,7 +50,7 @@ const crumbs = [
   <section class="tight sd-visual">
     <div class="wrap">
       {k === 'eplan' && <ControlCircuit lang={lang} />}
-      {k === 'ind' && <SchemeSheet lang={lang} src="sheme/industrijska-automatizacija-pogon.svg" prefix="sp.ind.sch" w={842} h={595} />}
+      {k === 'ind' && schemes.ind && <SchemeSheet lang={lang} pages={schemes.ind} />}
       {k === 'pwr' && <DistributionDiagram lang={lang} />}
       {k === 'ats' && <AtsDiagram lang={lang} onScroll />}
       {k === 'pfc' && <PfcDiagram lang={lang} />}

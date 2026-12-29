@@ -596,8 +596,8 @@
   "sp.ind.i4": "Motorni pogoni i frekvencijski pretvarači",
   "sp.ind.i5": "Ulazno-izlazne liste i električne sheme",
   "sp.ind.i6": "Dokumentacija za izradu, puštanje u rad i održavanje",
-  "sp.ind.a1": "Strojevi i proizvodne linije",
-  "sp.ind.a2": "Pumpne i kompresorske stanice",
+  "sp.ind.a1": "Sustavi grijanja, hlađenja i ventilacije (HVAC)",
+  "sp.ind.a2": "Strojevi i proizvodne linije",
   "sp.ind.a3": "Procesna postrojenja",
   "sp.ind.a4": "Obnova postojećih ormara",
   "sp.ind.seo": "Industrijska automatizacija i PLC ormari | Darko Engineering",
@@ -733,5 +733,11 @@
   "srv.pfc.steps": "Stupnjevi",
   "sp.ind.sch.alt": "Elektrotehnička shema iz EPLAN-a: upravljanje pogonom s promjenom smjera vrtnje",
   "sp.ind.sch.cap": "Primjer stranice iz EPLAN projekta: motor 1,5 kW s promjenom smjera vrtnje. Motorska zaštitna sklopka -FC1, sklopnici -QA1 i -QA2 s međusobnim blokiranjem, PLC izlazi za naprijed i natrag te ulazi za pregrijanje i preopterećenje.",
-  "sp.ind.sch.open": "Otvori shemu u punoj veličini"
+  "sp.ind.sch.open": "Otvori shemu",
+  "sp.sch.prev": "Prethodna shema",
+  "sp.sch.next": "Sljedeća shema",
+  "sp.sch.go": "Shema {n} od {t}",
+  "sp.sch.close": "Zatvori",
+  "sp.sch.zoom": "Klikni na shemu za uvećanje",
+  "sp.sch.pdf": "Preuzmi PDF"
 }

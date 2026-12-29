@@ -600,8 +600,8 @@
   "sp.ind.i4": "Motorabgänge und Frequenzumrichter",
   "sp.ind.i5": "E/A-Listen und Stromlaufpläne",
   "sp.ind.i6": "Dokumentation für Fertigung, Inbetriebnahme und Wartung",
-  "sp.ind.a1": "Maschinen und Fertigungslinien",
-  "sp.ind.a2": "Pumpen- und Kompressorstationen",
+  "sp.ind.a1": "Heizungs-, Kälte- und Lüftungsanlagen (HLK)",
+  "sp.ind.a2": "Maschinen und Fertigungslinien",
   "sp.ind.a3": "Prozessanlagen",
   "sp.ind.a4": "Retrofit bestehender Schaltschränke",
   "sp.ind.seo": "Industrieautomation und SPS-Schaltschränke | Darko Engineering",
@@ -737,5 +737,11 @@
   "srv.pfc.steps": "Stufen",
   "sp.ind.sch.alt": "Elektroschaltplan aus EPLAN: Antriebssteuerung mit Drehrichtungsumkehr",
   "sp.ind.sch.cap": "Beispielseite aus einem EPLAN-Projekt: Motor 1,5 kW mit Drehrichtungsumkehr. Motorschutzschalter -FC1, Schütze -QA1 und -QA2 mit gegenseitiger Verriegelung, SPS-Ausgänge für vorwärts und rückwärts sowie Eingänge für Übertemperatur und Überlast.",
-  "sp.ind.sch.open": "Schaltplan in voller Größe öffnen"
+  "sp.ind.sch.open": "Schaltplan öffnen",
+  "sp.sch.prev": "Vorheriger Schaltplan",
+  "sp.sch.next": "Nächster Schaltplan",
+  "sp.sch.go": "Schaltplan {n} von {t}",
+  "sp.sch.close": "Schließen",
+  "sp.sch.zoom": "Zum Vergrößern auf den Plan klicken",
+  "sp.sch.pdf": "PDF herunterladen"
 }

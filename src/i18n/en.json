@@ -596,8 +596,8 @@
   "sp.ind.i4": "Motor feeders and variable frequency drives",
   "sp.ind.i5": "I/O lists and electrical schematics",
   "sp.ind.i6": "Documentation for manufacturing, commissioning and maintenance",
-  "sp.ind.a1": "Machines and production lines",
-  "sp.ind.a2": "Pump and compressor stations",
+  "sp.ind.a1": "Heating, cooling and ventilation systems (HVAC)",
+  "sp.ind.a2": "Machines and production lines",
   "sp.ind.a3": "Process plants",
   "sp.ind.a4": "Retrofit of existing cabinets",
   "sp.ind.seo": "Industrial automation and PLC cabinets | Darko Engineering",
@@ -733,5 +733,11 @@
   "srv.pfc.steps": "Steps",
   "sp.ind.sch.alt": "Electrical schematic from EPLAN: drive control with reversing",
   "sp.ind.sch.cap": "Sample page from an EPLAN project: 1.5 kW motor with reversing. Motor protection switch -FC1, contactors -QA1 and -QA2 with mutual interlocking, PLC outputs for forward and reverse, and inputs for excess temperature and overload.",
-  "sp.ind.sch.open": "Open the full-size schematic"
+  "sp.ind.sch.open": "Open schematic",
+  "sp.sch.prev": "Previous schematic",
+  "sp.sch.next": "Next schematic",
+  "sp.sch.go": "Schematic {n} of {t}",
+  "sp.sch.close": "Close",
+  "sp.sch.zoom": "Click the schematic to zoom",
+  "sp.sch.pdf": "Download PDF"
 }
