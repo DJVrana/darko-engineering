@@ -1178,3 +1178,23 @@ main{position:relative}
   .sv-trio .sv-card svg.ico{display:none}
   .sv-trio .sv-card h2{margin-top:6px}
 }
+
+/* Real EPLAN page on the industrial automation service page */
+.sheet-scheme{margin:0;padding:10px}
+.sheet-scheme .sch-link{display:block;border-radius:3px;overflow:hidden;cursor:zoom-in}
+.sheet-scheme img{display:block;width:100%;height:auto}
+.sheet-scheme figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px 28px;flex-wrap:wrap;padding:14px 6px 4px}
+.sheet-scheme figcaption p{margin:0;color:var(--muted);font-size:15px;max-width:76ch}
+.sheet-scheme figcaption a{color:var(--gold);font-weight:600;font-size:15px;white-space:nowrap}
+
+/* "Other services" on service pages: each tile drifts a few pixels on its own slow path */
+.sd-others li{animation:od-a 7s ease-in-out infinite;animation-delay:calc(var(--i) * -1.3s)}
+.sd-others li:nth-child(2n){animation-name:od-b;animation-duration:8.5s}
+.sd-others li:nth-child(3n){animation-name:od-c;animation-duration:9.5s}
+.sd-others a svg{animation:od-ico 5s ease-in-out infinite;animation-delay:calc(var(--i) * -.9s)}
+@keyframes od-a{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(4px,-5px,0)}50%{transform:translate3d(-2px,-8px,0)}75%{transform:translate3d(-5px,-3px,0)}}
+@keyframes od-b{0%,100%{transform:translate3d(0,0,0)}30%{transform:translate3d(-5px,4px,0)}60%{transform:translate3d(3px,6px,0)}80%{transform:translate3d(5px,-2px,0)}}
+@keyframes od-c{0%,100%{transform:translate3d(0,0,0)}35%{transform:translate3d(0,-7px,0)}70%{transform:translate3d(6px,2px,0)}}
+@keyframes od-ico{0%,100%{transform:none}50%{transform:translate3d(0,-3px,0) rotate(-4deg)}}
+.sd-others:not(.amb-run) li,.sd-others:not(.amb-run) a svg,.sd-others li:hover,.sd-others li:focus-within,.sd-others li:hover svg,.sd-others li:focus-within svg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){ .sd-others li,.sd-others a svg{animation:none} }

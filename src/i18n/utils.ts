@@ -55,10 +55,10 @@ export function projectHref(slug: string, toLang: Lang, fromLang: Lang): string 
 }
 
 /** Link to a file in public/, e.g. assetHref('projects/x/cover.jpg', lang) */
-export function assetHref(path: string, fromLang: Lang): string {
+export function assetHref(path: string, fromLang: Lang, extraDepth = 0): string {
   const clean = path.replace(/^\/+/, '');
   if (!preview) return `${BASE}${clean}`;
-  return (fromLang === defaultLang ? '' : '../') + clean;
+  return '../'.repeat((fromLang === defaultLang ? 0 : 1) + extraDepth) + clean;
 }
 
 /** Clean URL of an item inside a section, e.g. itemPath('blog', 'x', 'de') -> /de/blog/x/ */

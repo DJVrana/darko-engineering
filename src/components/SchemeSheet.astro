@@ -1,0 +1,18 @@
+---
+// A real EPLAN schematic page (converted from the PDF to SVG and recoloured to the site palette;
+// geometry and text untouched), shown on a drawing sheet with a link to the full-size file.
+import type { Lang } from '../i18n/config';
+import { t, assetHref } from '../i18n/utils';
+interface Props { lang: Lang; src: string; prefix: string; w: number; h: number; depth?: number }
+const { lang, src, prefix, w, h, depth = 1 } = Astro.props;
+const url = assetHref(src, lang, depth);
+---
+<figure class="sheet sheet-scheme">
+  <a href={url} target="_blank" rel="noopener" class="sch-link">
+    <img src={url} alt={t(lang, `${prefix}.alt`)} width={w} height={h} loading="lazy" decoding="async" />
+  </a>
+  <figcaption>
+    <p>{t(lang, `${prefix}.cap`)}</p>
+    <a href={url} target="_blank" rel="noopener">{t(lang, `${prefix}.open`)}</a>
+  </figcaption>
+</figure>

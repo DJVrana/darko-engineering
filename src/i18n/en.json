@@ -730,5 +730,8 @@
   "srv.pfc.diag": "Single-line diagram of reactive power compensation with a controller and five steps",
   "srv.pfc.ctl": "Controller",
   "srv.pfc.sheet": "Power factor correction",
-  "srv.pfc.steps": "Steps"
+  "srv.pfc.steps": "Steps",
+  "sp.ind.sch.alt": "Electrical schematic from EPLAN: drive control with reversing",
+  "sp.ind.sch.cap": "Sample page from an EPLAN project: 1.5 kW motor with reversing. Motor protection switch -FC1, contactors -QA1 and -QA2 with mutual interlocking, PLC outputs for forward and reverse, and inputs for excess temperature and overload.",
+  "sp.ind.sch.open": "Open the full-size schematic"
 }

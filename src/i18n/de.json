@@ -734,5 +734,8 @@
   "srv.pfc.diag": "Einpoliger Plan einer Blindleistungskompensation mit Regler und fünf Stufen",
   "srv.pfc.ctl": "Regler",
   "srv.pfc.sheet": "Blindleistungskompensation",
-  "srv.pfc.steps": "Stufen"
+  "srv.pfc.steps": "Stufen",
+  "sp.ind.sch.alt": "Elektroschaltplan aus EPLAN: Antriebssteuerung mit Drehrichtungsumkehr",
+  "sp.ind.sch.cap": "Beispielseite aus einem EPLAN-Projekt: Motor 1,5 kW mit Drehrichtungsumkehr. Motorschutzschalter -FC1, Schütze -QA1 und -QA2 mit gegenseitiger Verriegelung, SPS-Ausgänge für vorwärts und rückwärts sowie Eingänge für Übertemperatur und Überlast.",
+  "sp.ind.sch.open": "Schaltplan in voller Größe öffnen"
 }

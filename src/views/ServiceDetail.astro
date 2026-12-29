@@ -11,6 +11,7 @@ import ControlCircuit from '../components/ControlCircuit.astro';
 import DistributionDiagram from '../components/DistributionDiagram.astro';
 import AtsDiagram from '../components/AtsDiagram.astro';
 import PfcDiagram from '../components/PfcDiagram.astro';
+import SchemeSheet from '../components/SchemeSheet.astro';
 import FbdDiagram from '../components/FbdDiagram.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
@@ -48,7 +49,7 @@ const crumbs = [
   <section class="tight sd-visual">
     <div class="wrap">
       {k === 'eplan' && <ControlCircuit lang={lang} />}
-      {k === 'ind' && <ControlCircuit lang={lang} />}
+      {k === 'ind' && <SchemeSheet lang={lang} src="sheme/industrijska-automatizacija-pogon.svg" prefix="sp.ind.sch" w={842} h={595} />}
       {k === 'pwr' && <DistributionDiagram lang={lang} />}
       {k === 'ats' && <AtsDiagram lang={lang} onScroll />}
       {k === 'pfc' && <PfcDiagram lang={lang} />}
@@ -83,9 +84,9 @@ const crumbs = [
 <section aria-labelledby="h-others">
   <div class="wrap">
     <h2 id="h-others" class="sd-h2">{t(lang, 'sp.others')}</h2>
-    <ul class="sd-others">
-      {others.map((o) => (
-        <li><a href={serviceHref(o.key, lang)}><svg viewBox="0 0 52 52" aria-hidden="true" set:html={icons[o.key]} /><span>{t(lang, `sp.${o.key}.crumb`)}</span></a></li>
+    <ul class="sd-others" data-amb="others">
+      {others.map((o, i) => (
+        <li style={`--i:${i}`}><a href={serviceHref(o.key, lang)}><svg viewBox="0 0 52 52" aria-hidden="true" set:html={icons[o.key]} /><span>{t(lang, `sp.${o.key}.crumb`)}</span></a></li>
       ))}
     </ul>
     <a class="more sd-all" href={href('services', lang, lang)}>{t(lang, 'sp.all')}</a>

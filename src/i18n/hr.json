@@ -730,5 +730,8 @@
   "srv.pfc.diag": "Jednopolna shema kompenzacije jalove snage s regulatorom i pet stupnjeva",
   "srv.pfc.ctl": "Regulator",
   "srv.pfc.sheet": "Kompenzacija jalove snage",
-  "srv.pfc.steps": "Stupnjevi"
+  "srv.pfc.steps": "Stupnjevi",
+  "sp.ind.sch.alt": "Elektrotehnička shema iz EPLAN-a: upravljanje pogonom s promjenom smjera vrtnje",
+  "sp.ind.sch.cap": "Primjer stranice iz EPLAN projekta: motor 1,5 kW s promjenom smjera vrtnje. Motorska zaštitna sklopka -FC1, sklopnici -QA1 i -QA2 s međusobnim blokiranjem, PLC izlazi za naprijed i natrag te ulazi za pregrijanje i preopterećenje.",
+  "sp.ind.sch.open": "Otvori shemu u punoj veličini"
 }
