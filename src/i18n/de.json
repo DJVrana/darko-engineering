@@ -153,7 +153,7 @@
   "ct2.required": "Pflichtfeld",
   "ct2.g1": "Kontaktdaten",
   "ct2.g2": "Projekt",
-  "ct2.g3": "Anhang",
+  "ct2.g3": "Unterlagen",
   "ct2.f.name": "Vor- und Nachname",
   "ct2.f.company": "Firma",
   "ct2.f.email": "E-Mail",
@@ -743,5 +743,7 @@
   "sp.sch.go": "Schaltplan {n} von {t}",
   "sp.sch.close": "Schließen",
   "sp.sch.zoom": "Zum Vergrößern auf den Plan klicken",
-  "sp.sch.pdf": "PDF herunterladen"
+  "sp.sch.pdf": "PDF herunterladen",
+  "ct2.docs.a": "Schaltpläne, Fotos des bestehenden Schaltschranks und weitere Unterlagen senden Sie bitte per E-Mail an ",
+  "ct2.docs.b": ", nach dem Absenden der Anfrage oder als Antwort auf meine Bestätigung."
 }

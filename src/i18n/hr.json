@@ -153,7 +153,7 @@
   "ct2.required": "obavezno",
   "ct2.g1": "Kontakt podaci",
   "ct2.g2": "Projekt",
-  "ct2.g3": "Privitak",
+  "ct2.g3": "Dokumentacija",
   "ct2.f.name": "Ime i prezime",
   "ct2.f.company": "Tvrtka",
   "ct2.f.email": "E-mail",
@@ -739,5 +739,7 @@
   "sp.sch.go": "Shema {n} od {t}",
   "sp.sch.close": "Zatvori",
   "sp.sch.zoom": "Klikni na shemu za uvećanje",
-  "sp.sch.pdf": "Preuzmi PDF"
+  "sp.sch.pdf": "Preuzmi PDF",
+  "ct2.docs.a": "Sheme, fotografije postojećeg ormara i drugu dokumentaciju pošaljite e-mailom na ",
+  "ct2.docs.b": ", nakon slanja upita ili kao odgovor na moju potvrdu."
 }

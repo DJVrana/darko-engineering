@@ -1233,3 +1233,7 @@ html.sch-lock{overflow:hidden}
 @keyframes od-ico{0%,100%{transform:none}50%{transform:translate3d(0,-3px,0) rotate(-4deg)}}
 .sd-others:not(.amb-run) li,.sd-others:not(.amb-run) a svg,.sd-others li:hover,.sd-others li:focus-within,.sd-others li:hover svg,.sd-others li:focus-within svg{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){ .sd-others li,.sd-others a svg{animation:none} }
+.ct-docs{display:flex;gap:14px;align-items:flex-start;border:1px dashed var(--rule);border-radius:8px;padding:16px 18px;margin-bottom:8px}
+.ct-docs svg{width:26px;height:32px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;margin-top:2px}
+.ct-docs p{margin:0;color:var(--muted)}
+.ct-docs a{color:var(--gold);font-weight:600;word-break:break-all}

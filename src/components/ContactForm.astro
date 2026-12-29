@@ -5,6 +5,7 @@
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 import { site } from '../data/site';
+import { business } from '../data/business';
 
 const { lang } = Astro.props as { lang: Lang };
 const max = site.maxUploadMB;
@@ -81,6 +82,7 @@ const msgs = {
 
   <fieldset>
     <legend><span class="no">3</span>{t(lang, 'ct2.g3')}</legend>
+    {site.formUploads ? (
     <div class="field">
       <span class="label" id="l-file">{t(lang, 'ct2.file.label')}</span>
       <div class="drop" id="drop">
@@ -99,6 +101,12 @@ const msgs = {
       </div>
       <p class="err" id="e-file"></p>
     </div>
+    ) : (
+      <div class="field ct-docs">
+        <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 4h22l10 10v30H4Z"/><path d="M26 4v10h10M11 24h18M11 31h18M11 38h11"/></svg>
+        <p>{t(lang, 'ct2.docs.a')}<a href={`mailto:${business.email}`}>{business.email}</a>{t(lang, 'ct2.docs.b')}</p>
+      </div>
+    )}
 
     {site.privacyMode === 'consent' ? (
       <div class="field consent">
@@ -110,11 +118,14 @@ const msgs = {
       </div>
     ) : null}
 
-    <!-- spam trap: hidden from people, bots tend to fill it -->
+    <!-- spam trap (Web3Forms "botcheck"): hidden from people, bots tend to tick it -->
     <div class="hp" aria-hidden="true">
-      <label for="f-website">Website</label>
-      <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      <label for="f-website">Botcheck</label>
+      <input id="f-website" name="botcheck" type="checkbox" tabindex="-1" autocomplete="off" />
     </div>
+    {site.formAccessKey && <input type="hidden" name="access_key" value={site.formAccessKey} />}
+    {site.formAccessKey && <input type="hidden" name="subject" value={site.formSubject} />}
+    {site.formAccessKey && <input type="hidden" name="from_name" value={site.formFromName} />}
   </fieldset>
 
   <div class="ct-submit">
@@ -142,6 +153,7 @@ const msgs = {
     "f-desc": (el) => el.value.trim().length >= 20 ? "" : M.desc,
     "f-consent": (el) => el.checked ? "" : M.consent,
     "f-file": (el) => {
+      if (!el) return "";
       const f = el.files && el.files[0];
       if (!f) return "";
       const ext = f.name.split(".").pop().toLowerCase();
@@ -162,6 +174,7 @@ const msgs = {
 
   // validate a field once the visitor has left it, then live while they fix it
   if (!$("f-consent")) { delete rules["f-consent"]; } // 'notice' mode: no checkbox
+  if (!fileInput) { delete rules["f-file"]; }         // uploads off: documents go by e-mail
   Object.keys(rules).forEach((id) => {
     const el = $(id);
     const ev = el.type === "checkbox" || el.type === "file" ? "change" : "blur";
@@ -172,17 +185,20 @@ const msgs = {
   // file selection and drag & drop
   const fmt = (b) => b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`;
   function showFile() {
+    if (!fileInput) return;
     const f = fileInput.files && fileInput.files[0];
     row.hidden = !f;
     drop.hidden = !!f;
     if (f) { $("file-name").textContent = f.name; $("file-size").textContent = fmt(f.size); }
   }
-  fileInput.addEventListener("change", showFile);
-  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, () => drop.classList.add("over")));
-  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
-  $("file-x").addEventListener("click", () => {
-    fileInput.value = ""; showFile(); check("f-file"); fileInput.focus();
-  });
+  if (fileInput) {
+    fileInput.addEventListener("change", showFile);
+    ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, () => drop.classList.add("over")));
+    ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
+    $("file-x").addEventListener("click", () => {
+      fileInput.value = ""; showFile(); check("f-file"); fileInput.focus();
+    });
+  }
 
   // preselect a service when arriving with a hash, e.g. kontakt/#knx from a service page
   const pre = decodeURIComponent(location.hash.slice(1));
@@ -206,7 +222,7 @@ const msgs = {
       (first.type === "file" ? fileInput : first).focus();
       return;
     }
-    if ($("f-website").value) return; // spam trap filled: drop silently
+    if ($("f-website").checked) return; // spam trap ticked: drop silently
 
     const endpoint = form.dataset.endpoint;
     if (!endpoint) { setStatus("info", M.notConnected); return; }
@@ -215,7 +231,8 @@ const msgs = {
     submit.textContent = M.sending;
     try {
       const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) throw new Error(String(res.status));
       form.reset(); showFile();
       ids.forEach((id) => { delete $(id).dataset.touched; });
       setStatus("ok", M.ok);

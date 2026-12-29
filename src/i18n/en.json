@@ -153,7 +153,7 @@
   "ct2.required": "required",
   "ct2.g1": "Contact details",
   "ct2.g2": "Project",
-  "ct2.g3": "Attachment",
+  "ct2.g3": "Documents",
   "ct2.f.name": "Full name",
   "ct2.f.company": "Company",
   "ct2.f.email": "Email",
@@ -739,5 +739,7 @@
   "sp.sch.go": "Schematic {n} of {t}",
   "sp.sch.close": "Close",
   "sp.sch.zoom": "Click the schematic to zoom",
-  "sp.sch.pdf": "Download PDF"
+  "sp.sch.pdf": "Download PDF",
+  "ct2.docs.a": "Please send schematics, photos of the existing cabinet and other documents by e-mail to ",
+  "ct2.docs.b": ", after sending the enquiry or as a reply to my confirmation."
 }
