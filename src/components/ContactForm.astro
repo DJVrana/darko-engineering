@@ -211,6 +211,28 @@ const msgs = {
     status.textContent = text;
   }
 
+  // What arrives in the inbox: readable Croatian field names, select texts instead of codes,
+  // empty fields left out, the visitor's name in the subject.
+  function mailData() {
+    const src = new FormData(form);
+    const out = new FormData();
+    const txt = (id) => { const el = $(id); return el && el.value ? el.options[el.selectedIndex].text : ""; };
+    const val = (n) => String(src.get(n) || "").trim();
+    ["access_key", "from_name"].forEach((k) => src.get(k) && out.append(k, src.get(k)));
+    if (src.get("subject")) out.append("subject", `${src.get("subject")}: ${val("name")}`);
+    out.append("name", val("name"));
+    out.append("email", val("email"));
+    const rows = [
+      ["Tvrtka", val("company")], ["Telefon", val("phone")], ["Država", txt("f-country")],
+      ["Usluga", txt("f-service")], ["Opis projekta", val("description")],
+      ["Jezik stranice", document.documentElement.lang.toUpperCase()],
+    ];
+    rows.forEach(([k, v]) => v && out.append(k, v));
+    const f = fileInput && fileInput.files && fileInput.files[0];
+    if (f) out.append("attachment", f);
+    return out;
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const ids = Object.keys(rules);
@@ -230,7 +252,7 @@ const msgs = {
     submit.disabled = true;
     submit.textContent = M.sending;
     try {
-      const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      const res = await fetch(endpoint, { method: "POST", body: mailData(), headers: { Accept: "application/json" } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === false) throw new Error(String(res.status));
       form.reset(); showFile();

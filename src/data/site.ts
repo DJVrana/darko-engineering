@@ -7,7 +7,7 @@ export const site = {
   // empty to switch sending off: the form then validates but says honestly that nothing was sent.
   formEndpoint: 'https://api.web3forms.com/submit',
   formAccessKey: '8dcb5ba0-23d2-4fee-b958-beadab7725f4',
-  formSubject: 'Novi upit za projekt – web stranica Darko Engineering',
+  formSubject: 'Novi upit za projekt',
   formFromName: 'Darko Engineering – web obrazac',
   // File uploads need a paid Web3Forms plan. false = step 3 asks for documents by e-mail instead.
   formUploads: false,
