@@ -1,0 +1,57 @@
+---
+// One drawing that ties the three cards below together: building automation (office block
+// with an air-handling unit), industrial automation (PLC, motor, conveyor) and KNX (house with
+// light, blinds and thermostat), all on one shared bus. Each scene sits above its card at
+// desktop widths; with `zone` (0, 1, 2) only that part is shown, for the stacked cards on
+// smaller screens. Decorative; loops only while visible, still with prefers-reduced-motion.
+interface Props { zone?: 0 | 1 | 2 }
+const { zone } = Astro.props;
+const vb = zone === undefined ? '0 0 1200 260' : `${zone * 408} 0 384 260`;
+---
+<figure class={`auto-scene ${zone === undefined ? 'as-all' : 'as-zone'}`} data-amb="scene">
+  <svg viewBox={vb} aria-hidden="true">
+    <!-- building automation: office block with air-handling unit on the roof -->
+    <text class="as-lbl" x="8" y="20">BMS / HVAC</text>
+    <g class="as-st">
+      <rect x="118" y="70" width="148" height="160" rx="2"/>
+      <rect x="150" y="40" width="86" height="30" rx="2"/>
+      <path d="M150 55H130V70"/>
+    </g>
+    <g class="as-fan"><circle cx="216" cy="55" r="10"/><path d="M216 45V65M206 55H226"/></g>
+    <rect class="as-wd" x="132" y="196" width="20" height="14" rx="1"/><rect class="as-win" style="--d:0.00s" x="132" y="196" width="20" height="14" rx="1"/><rect class="as-wd" x="166" y="196" width="20" height="14" rx="1"/><rect class="as-wd" x="200" y="196" width="20" height="14" rx="1"/><rect class="as-win" style="--d:0.24s" x="200" y="196" width="20" height="14" rx="1"/><rect class="as-wd" x="234" y="196" width="20" height="14" rx="1"/><rect class="as-win" style="--d:0.36s" x="234" y="196" width="20" height="14" rx="1"/><rect class="as-wd" x="132" y="168" width="20" height="14" rx="1"/><rect class="as-wd" x="166" y="168" width="20" height="14" rx="1"/><rect class="as-win" style="--d:0.82s" x="166" y="168" width="20" height="14" rx="1"/><rect class="as-wd" x="200" y="168" width="20" height="14" rx="1"/><rect class="as-win" style="--d:0.94s" x="200" y="168" width="20" height="14" rx="1"/><rect class="as-wd" x="234" y="168" width="20" height="14" rx="1"/><rect class="as-wd" x="132" y="140" width="20" height="14" rx="1"/><rect class="as-win" style="--d:1.40s" x="132" y="140" width="20" height="14" rx="1"/><rect class="as-wd" x="166" y="140" width="20" height="14" rx="1"/><rect class="as-win" style="--d:1.52s" x="166" y="140" width="20" height="14" rx="1"/><rect class="as-wd" x="200" y="140" width="20" height="14" rx="1"/><rect class="as-wd" x="234" y="140" width="20" height="14" rx="1"/><rect class="as-win" style="--d:1.76s" x="234" y="140" width="20" height="14" rx="1"/><rect class="as-wd" x="132" y="112" width="20" height="14" rx="1"/><rect class="as-win" style="--d:2.10s" x="132" y="112" width="20" height="14" rx="1"/><rect class="as-wd" x="166" y="112" width="20" height="14" rx="1"/><rect class="as-wd" x="200" y="112" width="20" height="14" rx="1"/><rect class="as-win" style="--d:2.34s" x="200" y="112" width="20" height="14" rx="1"/><rect class="as-wd" x="234" y="112" width="20" height="14" rx="1"/><rect class="as-win" style="--d:2.46s" x="234" y="112" width="20" height="14" rx="1"/><rect class="as-wd" x="132" y="84" width="20" height="14" rx="1"/><rect class="as-wd" x="166" y="84" width="20" height="14" rx="1"/><rect class="as-win" style="--d:2.92s" x="166" y="84" width="20" height="14" rx="1"/><rect class="as-wd" x="200" y="84" width="20" height="14" rx="1"/><rect class="as-win" style="--d:3.04s" x="200" y="84" width="20" height="14" rx="1"/><rect class="as-wd" x="234" y="84" width="20" height="14" rx="1"/>
+    <path class="as-st" d="M192 230V236"/>
+    <!-- industrial automation: PLC, motor and conveyor -->
+    <text class="as-lbl" x="416" y="20">PLC / SIMATIC</text>
+    <g class="as-st">
+      <rect x="440" y="100" width="100" height="90" rx="3"/>
+      <path d="M462 106V184"/><path d="M484 106V184"/><path d="M506 106V184"/>
+      <path d="M540 150H618"/>
+      <circle cx="640" cy="150" r="22"/>
+      <path d="M640 172V198"/>
+      <rect x="600" y="198" width="184" height="18" rx="9"/>
+      <path d="M490 190V236"/>
+    </g>
+    <text class="as-m" x="640" y="155" text-anchor="middle">M</text>
+    <circle class="as-led" style="--d:0.00s" cx="451" cy="116" r="3"/><circle class="as-led" style="--d:0.37s" cx="473" cy="116" r="3"/><circle class="as-led" style="--d:0.74s" cx="495" cy="116" r="3"/><circle class="as-led" style="--d:1.11s" cx="517" cy="116" r="3"/>
+    <g class="as-roll"><circle cx="612" cy="207" r="6"/><path d="M606 207H618"/></g><g class="as-roll"><circle cx="652" cy="207" r="6"/><path d="M646 207H658"/></g><g class="as-roll"><circle cx="692" cy="207" r="6"/><path d="M686 207H698"/></g><g class="as-roll"><circle cx="732" cy="207" r="6"/><path d="M726 207H738"/></g><g class="as-roll"><circle cx="772" cy="207" r="6"/><path d="M766 207H778"/></g>
+    <rect class="as-box" x="604" y="176" width="26" height="20" rx="2"/>
+    <!-- KNX: house with light, blinds and room thermostat -->
+    <text class="as-lbl" x="824" y="20">KNX</text>
+    <g class="as-st">
+      <path d="M896 112L1008 48L1120 112"/>
+      <rect x="912" y="104" width="192" height="126" rx="2"/>
+      <rect x="1040" y="130" width="50" height="56" rx="1"/>
+      <path d="M958 126V138M952 160h12"/>
+      <circle cx="1002" cy="196" r="15"/>
+      <path d="M1008 230V236"/>
+    </g>
+    <circle class="as-glow" cx="958" cy="150" r="24"/>
+    <circle class="as-bulb" cx="958" cy="150" r="9"/>
+    <text class="as-t" x="1002" y="200" text-anchor="middle">21°</text>
+    <g class="as-blind"><path d="M1044 136H1086"/><path d="M1044 143H1086"/><path d="M1044 150H1086"/><path d="M1044 157H1086"/><path d="M1044 164H1086"/><path d="M1044 171H1086"/><path d="M1044 178H1086"/></g>
+    <!-- shared bus -->
+    <path class="as-bus" d="M8 236H1192"/>
+    <path class="as-flow" d="M8 236H1192"/>
+    <circle class="as-node" cx="192" cy="236" r="4"/><circle class="as-node" cx="490" cy="236" r="4"/><circle class="as-node" cx="1008" cy="236" r="4"/>
+  </svg>
+</figure>

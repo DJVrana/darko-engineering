@@ -1,0 +1,73 @@
+---
+// Single-line diagram of a reactive power compensation cabinet: busbar, current transformer,
+// controller and five capacitor steps (fuse, contactor, detuning reactor, capacitor).
+// While visible, the controller switches the steps in one by one and the cos φ readout climbs,
+// then everything drops out and the cycle repeats. Values are illustrative.
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+const steps = [230, 290, 350, 410, 470];
+const C = 12;                                   // cycle, seconds
+const on = steps.map((_, i) => 1.6 + i * 1.4);   // step i switches in
+const OFF = 10.4;                                // all steps drop out
+const fade = 0.35;
+const p = (s: number) => `${((s / C) * 100).toFixed(2)}%`;
+const dec = lang === 'en' ? '.' : ',';
+const values = ['0.78', '0.84', '0.89', '0.93', '0.96', '0.98'].map((v) => v.replace('.', dec));
+// keyframes: each step on from on[i] to OFF; readout k visible between its switching moments
+const kf: string[] = [];
+on.forEach((s, i) => kf.push(`@keyframes pfc-s${i}{0%,${p(s)}{opacity:0}${p(s + fade)},${p(OFF)}{opacity:1}${p(OFF + fade)},100%{opacity:0}}`));
+values.forEach((_, k) => {
+  const a = k === 0 ? null : on[k - 1];
+  const b = k === values.length - 1 ? OFF : on[k];
+  if (a === null) kf.push(`@keyframes pfc-v0{0%,${p(b)}{opacity:1}${p(b + fade)},${p(OFF + fade)}{opacity:0}${p(OFF + 2 * fade)},100%{opacity:1}}`);
+  else kf.push(`@keyframes pfc-v${k}{0%,${p(a)}{opacity:0}${p(a + fade)},${p(b)}{opacity:1}${p(b + fade)},100%{opacity:0}}`);
+});
+const css = kf.join('\n') + '\n' +
+  steps.map((_, i) => `.sheet-pfc .pfc-s${i}{animation:pfc-s${i} ${C}s linear infinite}`).join('\n') + '\n' +
+  values.map((_, k) => `.sheet-pfc .pfc-v${k}{animation:pfc-v${k} ${C}s linear infinite}`).join('\n');
+---
+<figure class="sheet sheet-pfc on-scroll" data-amb="pfc" style="margin:0">
+  <svg viewBox="0 0 520 330" role="img" aria-labelledby="pfcT">
+    <title id="pfcT">{t(lang, 'srv.pfc.diag')}</title>
+    <rect class="frame" x="6" y="6" width="508" height="318" rx="2"/>
+    <g class="w live">
+      <path class="draw" pathLength="1" d="M70 20V70"/>
+      <path class="draw d2 bus" pathLength="1" d="M40 70H490"/>
+    </g>
+    <circle class="w pfc-ct" cx="70" cy="42" r="9"/>
+    <text class="lbl" x="86" y="38">T1</text>
+    <text class="lbl lbl-g" x="190" y="60">L1–L3 400 V</text>
+    <path class="pfc-sig" d="M70 51V150"/>
+    <rect class="pfc-box" x="30" y="150" width="128" height="96" rx="4"/>
+    <text class="lbl" x="44" y="172">{t(lang, 'srv.pfc.ctl')}</text>
+    <text class="pfc-phi" x="44" y="203">cos φ</text>
+    {values.map((v, k) => <text class={`pfc-val pfc-v${k}`} x="44" y="232">{v}</text>)}
+    <path class="pfc-sig" d={`M158 136H${steps[steps.length - 1] - 10}`}/>
+    {steps.map((x, i) => (
+      <g>
+        <g class="w pfc-dim">
+          <path d={`M${x} 70V92M${x} 112V124M${x} 146V160M${x} 190V208M${x} 220V236`}/>
+          <rect x={x - 5} y="92" width="10" height="20" rx="1"/>
+          <path d={`M${x} 124l-9 20`}/>
+          <path d={`M${x} 160c8 0 8 7.5 0 7.5c8 0 8 7.5 0 7.5c8 0 8 7.5 0 7.5c8 0 8 7.5 0 7.5`}/>
+          <path d={`M${x - 12} 208H${x + 12}M${x - 12} 220H${x + 12}`}/>
+          <path d={`M${x - 8} 240H${x + 8}M${x - 4} 245H${x + 4}`} style="stroke-width:1.6"/>
+        </g>
+        <g class={`w live pfc-on pfc-s${i}`}>
+          <path d={`M${x} 70V92M${x} 112V160M${x} 190V208M${x} 220V236`}/>
+          <path d={`M${x} 160c8 0 8 7.5 0 7.5c8 0 8 7.5 0 7.5c8 0 8 7.5 0 7.5c8 0 8 7.5 0 7.5`}/>
+          <rect x={x - 5} y="92" width="10" height="20" rx="1"/>
+          <path d={`M${x - 12} 208H${x + 12}M${x - 12} 220H${x + 12}`} style="stroke-width:2.6"/>
+        </g>
+        <circle class={`pfc-led pfc-s${i}`} cx={x + 14} cy="135" r="3"/>
+        <text class="lbl" x={x - 9} y="270">C{i + 1}</text>
+      </g>
+    ))}
+    <path class="frame" d="M6 296H514M226 296V324M376 296V324"/>
+    <text class="tb" x="18" y="314">{t(lang, 'srv.pfc.sheet')}</text>
+    <text class="tb" x="238" y="314">=KOMP +EA2</text>
+    <text class="tb" x="388" y="314">5 × 50 kvar</text>
+  </svg>
+  <style is:global set:html={css}></style>
+</figure>

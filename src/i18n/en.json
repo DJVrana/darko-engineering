@@ -106,11 +106,10 @@
   "srv.ind.i3": "Electrical schematics for PLC systems",
   "srv.ind.i4": "Electrical solutions for controlling industrial processes",
   "srv.pwr.title": "Power distribution",
-  "srv.pwr.intro": "Design of low-voltage switchboards, from the main distribution board to sub-distribution boards, rated up to 6300 A.",
+  "srv.pwr.intro": "Design of low-voltage switchboards, including main distribution boards rated up to 6300 A and the associated sub-distribution boards.",
   "srv.pwr.i1": "Main distribution boards",
-  "srv.pwr.i2": "Distribution cabinets up to 6300 A",
-  "srv.pwr.i3": "Electrical schematics",
-  "srv.pwr.i4": "Equipment selection and documentation",
+  "srv.pwr.i2": "Electrical schematics",
+  "srv.pwr.i3": "Equipment selection and documentation",
   "srv.pwr.diag": "Single-line diagram of a main distribution board",
   "srv.pwr.in": "Incoming",
   "srv.pwr.bus": "Busbars 6300 A",
@@ -727,5 +726,9 @@
   "tr.rl.t9": "Writing programs to given technical requirements",
   "tr.rl.t10": "Simulating and testing programs",
   "tr.rl.t11": "Diagnostics and troubleshooting",
-  "tr.rl.t12": "Practical automation examples from real applications"
+  "tr.rl.t12": "Practical automation examples from real applications",
+  "srv.pfc.diag": "Single-line diagram of reactive power compensation with a controller and five steps",
+  "srv.pfc.ctl": "Controller",
+  "srv.pfc.sheet": "Power factor correction",
+  "srv.pfc.steps": "Steps"
 }

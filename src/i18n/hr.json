@@ -106,11 +106,10 @@
   "srv.ind.i3": "Izrada električnih shema za PLC sustave",
   "srv.ind.i4": "Elektrotehnička rješenja za upravljanje industrijskim procesima",
   "srv.pwr.title": "Energetski razvodni ormari",
-  "srv.pwr.intro": "Projektiranje niskonaponskih razvodnih ormara, od glavnog razvodnog ormara do razdjelnih ormara, nazivne struje do 6300 A.",
+  "srv.pwr.intro": "Projektiranje niskonaponskih razvodnih ormara, uključujući glavne razvodne ormare nazivne struje do 6300 A te pripadajuće razdjelne ormare.",
   "srv.pwr.i1": "Glavni razvodni ormari",
-  "srv.pwr.i2": "Razdjelni ormari do 6300 A",
-  "srv.pwr.i3": "Elektrotehničke sheme",
-  "srv.pwr.i4": "Odabir opreme i dokumentacija",
+  "srv.pwr.i2": "Elektrotehničke sheme",
+  "srv.pwr.i3": "Odabir opreme i dokumentacija",
   "srv.pwr.diag": "Jednopolna shema glavnog razvodnog ormara",
   "srv.pwr.in": "Dovod",
   "srv.pwr.bus": "Sabirnice 6300 A",
@@ -727,5 +726,9 @@
   "tr.rl.t9": "Izradu programa prema zadanim tehničkim zahtjevima",
   "tr.rl.t10": "Simulaciju i testiranje programa",
   "tr.rl.t11": "Dijagnostiku i otklanjanje grešaka",
-  "tr.rl.t12": "Praktične primjere automatizacije iz stvarnih primjena"
+  "tr.rl.t12": "Praktične primjere automatizacije iz stvarnih primjena",
+  "srv.pfc.diag": "Jednopolna shema kompenzacije jalove snage s regulatorom i pet stupnjeva",
+  "srv.pfc.ctl": "Regulator",
+  "srv.pfc.sheet": "Kompenzacija jalove snage",
+  "srv.pfc.steps": "Stupnjevi"
 }

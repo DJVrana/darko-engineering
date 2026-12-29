@@ -106,11 +106,10 @@
   "srv.ind.i3": "Stromlaufpläne für SPS-Systeme",
   "srv.ind.i4": "Elektrotechnische Lösungen für die Steuerung industrieller Prozesse",
   "srv.pwr.title": "Energieverteilungen",
-  "srv.pwr.intro": "Planung von Niederspannungsschaltanlagen, von der Hauptverteilung bis zu den Unterverteilungen, mit Bemessungsströmen bis 6300 A.",
+  "srv.pwr.intro": "Planung von Niederspannungsschaltanlagen, einschließlich Hauptverteilungen mit Bemessungsströmen bis 6300 A und der zugehörigen Unterverteilungen.",
   "srv.pwr.i1": "Niederspannungshauptverteilungen (NSHV)",
-  "srv.pwr.i2": "Unterverteilungen bis 6300 A",
-  "srv.pwr.i3": "Elektrotechnische Schaltpläne",
-  "srv.pwr.i4": "Geräteauswahl und Dokumentation",
+  "srv.pwr.i2": "Elektrotechnische Schaltpläne",
+  "srv.pwr.i3": "Geräteauswahl und Dokumentation",
   "srv.pwr.diag": "Einpoliger Übersichtsplan einer Hauptverteilung",
   "srv.pwr.in": "Einspeisung",
   "srv.pwr.bus": "Sammelschiene 6300 A",
@@ -731,5 +730,9 @@
   "tr.rl.t9": "Programmerstellung nach vorgegebenen technischen Anforderungen",
   "tr.rl.t10": "Simulation und Test von Programmen",
   "tr.rl.t11": "Diagnose und Fehlerbehebung",
-  "tr.rl.t12": "Praxisbeispiele der Automatisierung aus realen Anwendungen"
+  "tr.rl.t12": "Praxisbeispiele der Automatisierung aus realen Anwendungen",
+  "srv.pfc.diag": "Einpoliger Plan einer Blindleistungskompensation mit Regler und fünf Stufen",
+  "srv.pfc.ctl": "Regler",
+  "srv.pfc.sheet": "Blindleistungskompensation",
+  "srv.pfc.steps": "Stufen"
 }

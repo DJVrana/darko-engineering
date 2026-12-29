@@ -10,6 +10,7 @@ import ContactCta from '../components/ContactCta.astro';
 import ControlCircuit from '../components/ControlCircuit.astro';
 import DistributionDiagram from '../components/DistributionDiagram.astro';
 import AtsDiagram from '../components/AtsDiagram.astro';
+import PfcDiagram from '../components/PfcDiagram.astro';
 import FbdDiagram from '../components/FbdDiagram.astro';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
@@ -43,13 +44,14 @@ const crumbs = [
   </div>
 </section>
 
-{(k === 'eplan' || k === 'pwr' || k === 'ats' || k === 'ind' || k === 'relay') && (
+{(k === 'eplan' || k === 'pwr' || k === 'ats' || k === 'pfc' || k === 'ind' || k === 'relay') && (
   <section class="tight sd-visual">
     <div class="wrap">
       {k === 'eplan' && <ControlCircuit lang={lang} />}
       {k === 'ind' && <ControlCircuit lang={lang} />}
       {k === 'pwr' && <DistributionDiagram lang={lang} />}
       {k === 'ats' && <AtsDiagram lang={lang} onScroll />}
+      {k === 'pfc' && <PfcDiagram lang={lang} />}
       {k === 'relay' && (
         <div class="sd-relay">
           <FbdDiagram lang={lang} />

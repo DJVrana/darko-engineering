@@ -1121,3 +1121,60 @@ main{position:relative}
 .faq details p{margin:0 0 24px 58px;color:#C9D2DF;max-width:46em}
 @media (hover:hover) and (pointer:fine){ .faq summary:hover .q{color:var(--gold)} }
 @media (max-width:560px){ .faq summary{grid-template-columns:32px minmax(0,1fr) 20px;gap:10px} .faq details p{margin-left:0} }
+
+/* Reactive power compensation diagram */
+.sheet-pfc .pfc-dim{stroke:#45597A}
+.sheet-pfc .pfc-ct{stroke:var(--gold)}
+.sheet-pfc .pfc-sig{fill:none;stroke:#45597A;stroke-width:1.2;stroke-dasharray:4 4}
+.sheet-pfc .pfc-box{fill:#0D1627;stroke:#2F4363;stroke-width:1.2}
+.sheet-pfc .pfc-phi{fill:var(--muted);font:500 13px "IBM Plex Mono",monospace}
+.sheet-pfc .pfc-val{fill:var(--gold);font:600 26px "IBM Plex Mono",monospace;opacity:0}
+.sheet-pfc .pfc-v0{opacity:1}
+.sheet-pfc .pfc-on,.sheet-pfc .pfc-led{opacity:0}
+.sheet-pfc .pfc-led{fill:var(--gold)}
+.sheet-pfc:not(.amb-run) .pfc-on,.sheet-pfc:not(.amb-run) .pfc-led,.sheet-pfc:not(.amb-run) .pfc-val{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .sheet-pfc .pfc-on,.sheet-pfc .pfc-led,.sheet-pfc .pfc-val{animation:none}
+  .sheet-pfc .pfc-on,.sheet-pfc .pfc-led{opacity:1}
+  .sheet-pfc .pfc-val{opacity:0}.sheet-pfc .pfc-v5{opacity:1}
+}
+
+/* Automation scene above the three automation cards on Services */
+.auto-scene{margin:0 0 28px}
+.auto-scene svg{display:block;width:100%;height:auto;overflow:visible}
+.auto-scene .as-st,.auto-scene .as-fan,.auto-scene .as-roll,.auto-scene .as-blind{fill:none;stroke:#45597A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.auto-scene .as-lbl{fill:var(--muted);font:500 12px "IBM Plex Mono",monospace}
+.auto-scene .as-m,.auto-scene .as-t{fill:var(--muted);font:600 14px "IBM Plex Mono",monospace}
+.auto-scene .as-wd{fill:#142037}
+.auto-scene .as-win{fill:var(--gold);opacity:0;animation:as-win 9s ease-in-out infinite;animation-delay:var(--d)}
+.auto-scene .as-fan{stroke:var(--gold);transform-box:fill-box;transform-origin:center;animation:as-spin 2.4s linear infinite}
+.auto-scene .as-led{fill:var(--gold);animation:as-blink 1.6s steps(1) infinite;animation-delay:var(--d)}
+.auto-scene .as-roll{transform-box:fill-box;transform-origin:center;animation:as-spin 1.8s linear infinite}
+.auto-scene .as-box{fill:rgba(227,169,59,.18);stroke:var(--gold);stroke-width:1.6;animation:as-move 6s linear infinite}
+.auto-scene .as-bulb{fill:#45597A;animation:as-bulb 7s ease-in-out infinite}
+.auto-scene .as-glow{fill:var(--gold);opacity:0;animation:as-glow 7s ease-in-out infinite}
+.auto-scene .as-blind{stroke:var(--gold);stroke-width:1.6;transform-box:fill-box;transform-origin:top;animation:as-blind 8s ease-in-out infinite}
+.auto-scene .as-bus{fill:none;stroke:#2F4363;stroke-width:3;stroke-linecap:round}
+.auto-scene .as-flow{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-dasharray:3 40;animation:as-flow 2.4s linear infinite;opacity:.9}
+.auto-scene .as-node{fill:var(--ink);stroke:var(--gold);stroke-width:2}
+@keyframes as-win{0%,8%{opacity:0}18%,70%{opacity:.75}82%,100%{opacity:0}}
+@keyframes as-spin{to{transform:rotate(360deg)}}
+@keyframes as-blink{0%{opacity:1}50%{opacity:.15}}
+@keyframes as-move{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translate3d(150px,0,0);opacity:0}}
+@keyframes as-bulb{0%,30%{fill:#45597A}38%,80%{fill:var(--gold)}88%,100%{fill:#45597A}}
+@keyframes as-glow{0%,30%{opacity:0}38%,80%{opacity:.18}88%,100%{opacity:0}}
+@keyframes as-blind{0%,15%{transform:scaleY(.25)}45%,65%{transform:scaleY(1)}95%,100%{transform:scaleY(.25)}}
+@keyframes as-flow{to{stroke-dashoffset:-43}}
+.auto-scene:not(.amb-run) *{animation-play-state:paused !important}
+@media (max-width:980px){ .auto-scene{margin-bottom:20px} }
+@media (prefers-reduced-motion:reduce){
+  .auto-scene *{animation:none !important}
+  .auto-scene .as-win{opacity:.75}
+}
+.auto-scene.as-zone{display:none}
+@media (max-width:980px){
+  .auto-scene.as-all{display:none}
+  .auto-scene.as-zone{display:block;margin:0 0 18px;max-width:420px}
+  .sv-trio .sv-card svg.ico{display:none}
+  .sv-trio .sv-card h2{margin-top:6px}
+}

@@ -32,7 +32,7 @@ export const services: ServiceDef[] = [
   { key: 'ind', slug: { hr: 'industrijska-automatizacija', de: 'industrieautomation', en: 'industrial-automation' }, scope: keys('sp.ind', 6), form: 'ind', icon: icons.ind },
   { key: 'knx', slug: { hr: 'knx-sustavi', de: 'knx-systeme', en: 'knx-systems' }, scope: keys('sp.knx', 6), form: 'knx', icon: icons.knx },
   { key: 'eplan', slug: { hr: 'eplan-projektiranje', de: 'eplan-schaltschrankplanung', en: 'eplan-cabinet-design' }, scope: keys('srv.eplan', 7), form: 'eplan', icon: icons.eplan },
-  { key: 'pwr', slug: { hr: 'energetski-razvodni-ormari', de: 'energieverteilungen', en: 'power-switchboards' }, scope: keys('srv.pwr', 4), form: 'pwr', icon: icons.pwr },
+  { key: 'pwr', slug: { hr: 'energetski-razvodni-ormari', de: 'energieverteilungen', en: 'power-switchboards' }, scope: keys('srv.pwr', 3), form: 'pwr', icon: icons.pwr },
   { key: 'ats', slug: { hr: 'automatske-izmjene-napajanja', de: 'netzumschaltung-ats', en: 'automatic-transfer-switches' }, scope: keys('srv.ats', 4), form: 'ats', icon: icons.ats },
   { key: 'pfc', slug: { hr: 'kompenzacija-jalove-snage', de: 'blindleistungskompensation', en: 'power-factor-correction' }, scope: keys('srv.pfc', 3), form: 'pfc', icon: icons.pfc },
   { key: 'relay', slug: { hr: 'smart-releji', de: 'kleinsteuerungen', en: 'smart-relays' }, scope: keys('sp.relay', 4), form: 'relay', icon: icons.relay },

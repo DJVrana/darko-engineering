@@ -3,6 +3,8 @@ import PageHeader from '../components/PageHeader.astro';
 import ControlCircuit from '../components/ControlCircuit.astro';
 import DistributionDiagram from '../components/DistributionDiagram.astro';
 import AtsDiagram from '../components/AtsDiagram.astro';
+import PfcDiagram from '../components/PfcDiagram.astro';
+import AutomationScene from '../components/AutomationScene.astro';
 import Ticks from '../components/Ticks.astro';
 import ProgChips from '../components/ProgChips.astro';
 import Button from '../components/Button.astro';
@@ -25,9 +27,11 @@ const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[]
 
 <!-- 2. Building automation, industrial automation and KNX first -->
 <section aria-label={trio.map((s) => s.title).join(', ')} data-amb="svc-pair">
+  <div class="wrap"><AutomationScene /></div>
   <div class="wrap sv-pair sv-trio">
-    {trio.map((s) => (
+    {trio.map((s, i) => (
       <article class="sv-card" aria-labelledby={`h-${s.key}`}>
+        <AutomationScene zone={i as 0 | 1 | 2} />
         <svg class="ico" viewBox="0 0 52 52" aria-hidden="true" set:html={icons[s.key]} />
         <h2 id={`h-${s.key}`}>{s.title}</h2>
         <p class="intro">{s.intro}</p>
@@ -60,7 +64,7 @@ const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[]
     <div>
       <h2 id="h-pwr">{t(lang, 'srv.pwr.title')}</h2>
       <p class="intro">{t(lang, 'srv.pwr.intro')}</p>
-      <Ticks items={list('srv.pwr', 4)} />
+      <Ticks items={list('srv.pwr', 3)} />
       <div class="sv-more"><Button href={serviceHref('pwr', lang)} variant="line">{t(lang, 'svc.more')}<span class="sr-only">: {t(lang, 'srv.pwr.title')}</span></Button></div>
     </div>
     <DistributionDiagram lang={lang} />
@@ -82,16 +86,14 @@ const trio: { key: ServiceKey; title: string; intro: string; items: string[] }[]
 
 <!-- 6. Reactive power compensation -->
 <section class="tight" aria-labelledby="h-pfc">
-  <div class="wrap">
-    <div class="sv-pfc">
-      <svg viewBox="0 0 52 52" aria-hidden="true" set:html={icons.pfc} />
-      <div>
-        <h2 id="h-pfc">{t(lang, 'srv.pfc.title')}</h2>
-        <p class="intro">{t(lang, 'srv.pfc.intro')}</p>
-        <div class="sv-more"><Button href={serviceHref('pfc', lang)} variant="line">{t(lang, 'svc.more')}<span class="sr-only">: {t(lang, 'srv.pfc.title')}</span></Button></div>
-      </div>
-      <div><Ticks items={list('srv.pfc', 3)} /></div>
+  <div class="wrap sv-split">
+    <div>
+      <h2 id="h-pfc">{t(lang, 'srv.pfc.title')}</h2>
+      <p class="intro">{t(lang, 'srv.pfc.intro')}</p>
+      <Ticks items={list('srv.pfc', 3)} />
+      <div class="sv-more"><Button href={serviceHref('pfc', lang)} variant="line">{t(lang, 'svc.more')}<span class="sr-only">: {t(lang, 'srv.pfc.title')}</span></Button></div>
     </div>
+    <PfcDiagram lang={lang} />
   </div>
 </section>
 
