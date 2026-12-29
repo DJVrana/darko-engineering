@@ -45,7 +45,7 @@ export const business = {
   profession: null as { title: string; chamber: string; country: string } | null | false,
 
   /** Public contact details. */
-  email: 'darko.engineering@gmail.com' as string | null,
+  email: 'darko.projektiranje@gmail.com' as string | null,
   /** Phone as displayed, e.g. "+385 1 234 5678". The tel: link is derived from it. */
   phone: null as string | null,
 
