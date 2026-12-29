@@ -41,6 +41,8 @@ const projects = defineCollection({
       software: z.string().nullish(),
     }).default({}),
     relatedServices: z.array(z.enum(projectCategories)).default([]),
+    // Service pages that list this project under "Projects in this area" (defaults to the category).
+    services: z.array(z.enum(['bms', 'ind', 'knx', 'eplan', 'pwr', 'ats', 'pfc', 'relay'])).default([]),
     text: z.object({ hr: localizedText.optional(), de: localizedText.optional(), en: localizedText.optional() }),
   }),
 });

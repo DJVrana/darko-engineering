@@ -49,7 +49,7 @@ const related = d.relatedServices.map((c) => ({
 
 {d.cover && (
   <div class="wrap pd-cover">
-    <img src={assetHref(d.cover, lang, 1)} alt={txt.title} width="800" height="500" loading="eager" />
+    <img src={assetHref(d.cover, lang)} alt={txt.title} width="800" height="500" loading="eager" />
   </div>
 )}
 
@@ -103,7 +103,7 @@ const related = d.relatedServices.map((c) => ({
       <div class="pd-gallery">
         {d.gallery.map((g, i) => (
           <figure>
-            <a href={assetHref(g.src, lang, 1)}><img src={assetHref(g.src, lang, 1)} alt={g.caption[lang] ?? ''} loading="lazy" /></a>
+            <a href={assetHref(g.src, lang)}><img src={assetHref(g.src, lang)} alt={g.caption[lang] ?? ''} loading="lazy" /></a>
             {g.caption[lang] && <figcaption><span>{String(i + 1).padStart(2, '0')}</span>{g.caption[lang]}</figcaption>}
           </figure>
         ))}

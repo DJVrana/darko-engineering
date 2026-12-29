@@ -8,6 +8,7 @@ specs:
   controlSystem: KNX
   software: ETS
 relatedServices: [bms, eplan]
+services: [knx, bms]             # service pages that show this project
 
 text:
   hr:

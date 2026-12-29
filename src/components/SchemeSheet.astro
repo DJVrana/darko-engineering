@@ -7,7 +7,7 @@ import type { Lang } from '../i18n/config';
 import { t, assetHref } from '../i18n/utils';
 import type { SchemePage } from '../data/schemes';
 interface Props { lang: Lang; pages: SchemePage[]; depth?: number }
-const { lang, pages, depth = 1 } = Astro.props;
+const { lang, pages, depth = 0 } = Astro.props;
 const a = (p: string) => assetHref(p, lang, depth);
 const n = pages.length;
 const label = (i: number) => t(lang, 'sp.sch.go').replace('{n}', String(i + 1)).replace('{t}', String(n));

@@ -741,5 +741,12 @@
   "sp.sch.zoom": "Klikni na shemu za uvećanje",
   "sp.sch.pdf": "Preuzmi PDF",
   "ct2.docs.a": "Sheme, fotografije postojećeg ormara i drugu dokumentaciju pošaljite e-mailom na ",
-  "ct2.docs.b": ", nakon slanja upita ili kao odgovor na moju potvrdu."
+  "ct2.docs.b": ", nakon slanja upita ili kao odgovor na moju potvrdu.",
+  "home.pr.title": "Odabrani projekti",
+  "home.pr.intro": "Nekoliko primjera iz prakse, s opisom zadatka, rješenja i opsega rada.",
+  "home.pr.all": "Svi projekti",
+  "home.bl.title": "Najnoviji članci",
+  "home.bl.intro": "Stručni članci o projektiranju, automatizaciji i dokumentaciji.",
+  "home.bl.all": "Svi članci",
+  "sp.projects": "Projekti iz ovog područja"
 }

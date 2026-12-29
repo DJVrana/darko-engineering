@@ -10,9 +10,18 @@ import HeroSignal from '../components/ambient/HeroSignal.astro';
 import HeroPulse from '../components/ambient/HeroPulse.astro';
 import ZoneFrame from '../components/ambient/ZoneFrame.astro';
 import DocFloat from '../components/ambient/DocFloat.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getProjects } from '../data/projects';
+import { getArticles } from '../data/blog';
 import type { Lang } from '../i18n/config';
 import { t, href } from '../i18n/utils';
 const { lang } = Astro.props as { lang: Lang };
+// Latest work on the home page; empty lists hide their section. Development examples never show.
+const projects = (await getProjects(lang)).filter((p) => !p.data.example).slice(0, 3);
+const allArticles = (await getArticles()).filter((a) => !a.meta.example && a.texts[lang]);
+const articles = allArticles.slice(0, 3);
+const docNo = (i: number) => articles[i].meta.number ?? `DOK-${String(allArticles.length - i).padStart(3, '0')}`;
 const why = [
   { k: 1, icon: '<path d="M7 3h11l5 5v21H7Z"/><path d="M11 12h10M11 16h4M17 16v6M13 16v6h8M11 25h6"/>' },
   { k: 2, icon: '<path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16Z"/><circle cx="16" cy="16" r="4"/>' },
@@ -43,6 +52,16 @@ const why = [
     <ServiceList lang={lang} />
   </div>
 </section>
+
+{projects.length > 0 && (
+  <section class="home-list" aria-labelledby="h-hpr">
+    <div class="wrap">
+      <SectionHeading id="h-hpr" title={t(lang, 'home.pr.title')} intro={t(lang, 'home.pr.intro')} />
+      <ul class="pgrid">{projects.map((p) => <ProjectCard lang={lang} project={p} />)}</ul>
+      <p class="home-more"><a class="more" href={href('projects', lang, lang)}>{t(lang, 'home.pr.all')}</a></p>
+    </div>
+  </section>
+)}
 
 <section id="projekt" aria-labelledby="h-proj" data-amb="zones">
   <ZoneFrame />
@@ -89,6 +108,16 @@ const why = [
     </ul>
   </div>
 </section>
+
+{articles.length > 0 && (
+  <section class="home-list" aria-labelledby="h-hbl">
+    <div class="wrap">
+      <SectionHeading id="h-hbl" title={t(lang, 'home.bl.title')} intro={t(lang, 'home.bl.intro')} />
+      <ul class="pgrid">{articles.map((a, i) => <ArticleCard lang={lang} article={a} no={docNo(i)} />)}</ul>
+      <p class="home-more"><a class="more" href={href('blog', lang, lang)}>{t(lang, 'home.bl.all')}</a></p>
+    </div>
+  </section>
+)}
 
 <section id="kontakt" class="cta-sec" aria-labelledby="h-ct">
   <div class="wrap"><ContactCta lang={lang} /></div>

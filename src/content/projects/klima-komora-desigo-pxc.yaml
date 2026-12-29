@@ -8,6 +8,7 @@ cover: projects/klima-komora-desigo-pxc/cover.svg
 specs:
   controlSystem: Siemens Desigo PXC
 relatedServices: [bms, eplan]
+services: [bms]             # service pages that show this project
 
 text:
   hr:

@@ -741,5 +741,12 @@
   "sp.sch.zoom": "Click the schematic to zoom",
   "sp.sch.pdf": "Download PDF",
   "ct2.docs.a": "Please send schematics, photos of the existing cabinet and other documents by e-mail to ",
-  "ct2.docs.b": ", after sending the enquiry or as a reply to my confirmation."
+  "ct2.docs.b": ", after sending the enquiry or as a reply to my confirmation.",
+  "home.pr.title": "Selected projects",
+  "home.pr.intro": "A few examples from practice, with the task, the solution and the scope of work.",
+  "home.pr.all": "All projects",
+  "home.bl.title": "Latest articles",
+  "home.bl.intro": "Technical articles on design, automation and documentation.",
+  "home.bl.all": "All articles",
+  "sp.projects": "Projects in this area"
 }

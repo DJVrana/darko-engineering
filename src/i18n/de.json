@@ -745,5 +745,12 @@
   "sp.sch.zoom": "Zum Vergrößern auf den Plan klicken",
   "sp.sch.pdf": "PDF herunterladen",
   "ct2.docs.a": "Schaltpläne, Fotos des bestehenden Schaltschranks und weitere Unterlagen senden Sie bitte per E-Mail an ",
-  "ct2.docs.b": ", nach dem Absenden der Anfrage oder als Antwort auf meine Bestätigung."
+  "ct2.docs.b": ", nach dem Absenden der Anfrage oder als Antwort auf meine Bestätigung.",
+  "home.pr.title": "Ausgewählte Projekte",
+  "home.pr.intro": "Einige Beispiele aus der Praxis, mit Aufgabe, Lösung und Leistungsumfang.",
+  "home.pr.all": "Alle Projekte",
+  "home.bl.title": "Neueste Beiträge",
+  "home.bl.intro": "Fachbeiträge zu Planung, Automatisierung und Dokumentation.",
+  "home.bl.all": "Alle Beiträge",
+  "sp.projects": "Projekte aus diesem Bereich"
 }

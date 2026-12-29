@@ -1239,3 +1239,7 @@ html.sch-lock{overflow:hidden}
 .ct-docs a{color:var(--gold);font-weight:600;word-break:break-all}
 .pd-cover{margin-bottom:56px}
 .pd-cover img{display:block;width:100%;max-width:960px;height:auto;margin:0 auto}
+
+/* Latest projects / articles on the home page */
+.home-list .pgrid{margin-top:8px}
+.home-more{margin:28px 0 0}

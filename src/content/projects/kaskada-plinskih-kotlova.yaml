@@ -8,6 +8,7 @@ cover: projects/kaskada-plinskih-kotlova/cover.svg
 specs:
   controlSystem: "Kaskada 3 × 60 kW"
 relatedServices: [bms, eplan]
+services: [bms]             # service pages that show this project
 
 text:
   hr:
