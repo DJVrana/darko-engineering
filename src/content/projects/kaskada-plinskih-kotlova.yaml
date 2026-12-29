@@ -1,0 +1,57 @@
+# Sample project for review (draft): visible only in the preview build, never in production.
+# Unknown facts (year, location, controller type, client) are left out on purpose.
+draft: true
+category: bms
+order: 30
+technologies: []
+cover: projects/kaskada-plinskih-kotlova/cover.svg
+specs:
+  controlSystem: "Kaskada 3 × 60 kW"
+relatedServices: [bms, eplan]
+
+text:
+  hr:
+    title: "Kaskadno upravljanje plinskim kotlovima"
+    summary: "Tri plinska kotla od 60 kW uključuju se kaskadno prema temperaturi polaza, a vodeći kotao se izmjenjuje kako bi se radni sati ravnomjerno raspodijelili."
+    overview: "Kotlovnica s tri plinska kotla snage po 60 kW trebala je upravljanje koje snagu prilagođava stvarnoj potrošnji topline. Umjesto da svi kotlovi rade istodobno, kotlovi se uključuju jedan za drugim, ovisno o temperaturi koju mjeri senzor na zajedničkom polazu. Pri svakom novom ciklusu drugi kotao preuzima ulogu vodećeg."
+    requirements:
+      - "Uključivanje kotlova u stupnjevima prema temperaturi polaza"
+      - "Izmjena vodećeg kotla pri svakom ciklusu"
+      - "Ravnomjerna raspodjela radnih sati na sva tri kotla"
+      - "Nastavak rada s preostalim kotlovima ako jedan javi grešku"
+    approach: "Senzor temperature na zajedničkom polazu daje stvarnu vrijednost. Kad temperatura padne ispod zadane, uključuje se vodeći kotao. Ako ni nakon zadanog vremena temperatura ne dosegne potrebnu vrijednost, uključuje se sljedeći kotao, pa po potrebi i treći. Pri isključivanju redoslijed je obrnut. Histereza i vremenska kašnjenja sprječavaju česta uključivanja i isključivanja. Nakon svakog ciklusa vodeći kotao se mijenja (K1, K2, K3, pa opet K1), tako da se kotlovi jednako troše."
+    scope:
+      - "Razrada upravljačke logike kaskade i izmjene vodećeg kotla"
+      - "Elektrotehnička shema upravljačkog ormara"
+      - "Odabir opreme i specifikacija materijala"
+      - "Programiranje i ispitivanje rada kaskade"
+  de:
+    title: "Kaskadensteuerung von Gaskesseln"
+    summary: "Drei Gaskessel mit je 60 kW werden abhängig von der Vorlauftemperatur in Kaskade zugeschaltet. Der Führungskessel wechselt, damit sich die Betriebsstunden gleichmäßig verteilen."
+    overview: "Eine Heizzentrale mit drei Gaskesseln zu je 60 kW benötigte eine Steuerung, die die Leistung an den tatsächlichen Wärmebedarf anpasst. Statt alle Kessel gleichzeitig zu betreiben, werden sie nacheinander zugeschaltet, abhängig von der Temperatur am gemeinsamen Vorlauf. Bei jedem neuen Zyklus übernimmt ein anderer Kessel die Führung."
+    requirements:
+      - "Stufenweises Zuschalten der Kessel nach Vorlauftemperatur"
+      - "Wechsel des Führungskessels bei jedem Zyklus"
+      - "Gleichmäßige Verteilung der Betriebsstunden auf alle drei Kessel"
+      - "Weiterbetrieb mit den übrigen Kesseln bei Störung eines Kessels"
+    approach: "Ein Temperaturfühler am gemeinsamen Vorlauf liefert den Istwert. Fällt die Temperatur unter den Sollwert, startet der Führungskessel. Wird der Sollwert nach einer eingestellten Zeit nicht erreicht, folgt der nächste Kessel und bei Bedarf der dritte. Abgeschaltet wird in umgekehrter Reihenfolge. Hysterese und Verzögerungszeiten verhindern häufiges Takten. Nach jedem Zyklus wechselt der Führungskessel (K1, K2, K3, dann wieder K1)."
+    scope:
+      - "Ausarbeitung der Kaskaden- und Führungswechsellogik"
+      - "Schaltplan des Steuerschranks"
+      - "Geräteauswahl und Stückliste"
+      - "Programmierung und Prüfung der Kaskade"
+  en:
+    title: "Cascade control of gas boilers"
+    summary: "Three 60 kW gas boilers are staged in cascade by flow temperature, and the lead boiler rotates so that running hours are spread evenly."
+    overview: "A boiler room with three 60 kW gas boilers needed control that matches output to the actual heat demand. Instead of running all boilers at once, they are switched on one after another depending on the temperature measured on the common flow. With each new cycle a different boiler becomes the lead."
+    requirements:
+      - "Staging the boilers by flow temperature"
+      - "Rotating the lead boiler with every cycle"
+      - "Even distribution of running hours across all three boilers"
+      - "Continued operation with the remaining boilers if one reports a fault"
+    approach: "A temperature sensor on the common flow provides the actual value. When the temperature drops below the setpoint, the lead boiler starts. If the setpoint is not reached within a set time, the next boiler follows, and the third if needed. Boilers are switched off in reverse order. Hysteresis and delays prevent frequent cycling. After each cycle the lead changes (K1, K2, K3, then K1 again)."
+    scope:
+      - "Cascade and lead rotation logic"
+      - "Control cabinet schematic"
+      - "Equipment selection and bill of materials"
+      - "Programming and testing of the cascade"

@@ -90,7 +90,7 @@ if (article) {
   alternates = Object.fromEntries(languages.filter((l) => article.texts[l]).map((l) => [l, itemPath('blog', articleSlug(article, l), l)]));
   switchLinks = Object.fromEntries(languages.map((l) => [l, article.texts[l] ? itemHref('blog', articleSlug(article, l), l, lang) : href('blog', l, lang)]));
   ogType = 'article';
-  if (article.meta.cover) ogImage = (await getImage({ src: article.meta.cover, width: 1200, format: 'jpg' })).src;
+  if (article.meta.cover && article.meta.cover.format !== 'svg') ogImage = (await getImage({ src: article.meta.cover, width: 1200, format: 'jpg' })).src;
   const url = absUrl(alternates[lang]!);
   jsonLd = [
     {

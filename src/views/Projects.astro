@@ -11,8 +11,9 @@ import { getProjects, showDrafts } from '../data/projects';
 
 const { lang } = Astro.props as { lang: Lang };
 const all = await getProjects(lang);
-const published = all.filter((p) => !p.data.draft && !p.data.example);
-const drafts = all.filter((p) => p.data.draft || p.data.example);
+// In the preview build, review drafts are shown like published entries (production never loads them).
+const published = all.filter((p) => !p.data.example && (showDrafts || !p.data.draft));
+const drafts = all.filter((p) => p.data.example);
 ---
 <section class="page-head tr-head" aria-labelledby="h1" data-amb="head">
   <HeadAmbient variant="glim-a" />

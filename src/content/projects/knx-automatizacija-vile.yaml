@@ -1,0 +1,57 @@
+# Sample project for review (draft): visible only in the preview build, never in production.
+draft: true
+category: bms
+order: 10
+technologies: [KNX, ETS]
+cover: projects/knx-automatizacija-vile/cover.svg
+specs:
+  controlSystem: KNX
+  software: ETS
+relatedServices: [bms, eplan]
+
+text:
+  hr:
+    title: "Automatizacija vile KNX sustavom"
+    summary: "Upravljanje rasvjetom, grijanjem i žaluzinama u obiteljskoj vili preko KNX sustava, s jednostavnim scenama za svakodnevno korištenje."
+    overview: "Vlasnici vile željeli su jedinstven sustav za rasvjetu, grijanje i žaluzine, umjesto zasebnih prekidača i regulatora u svakoj prostoriji. Rješenje je izvedeno KNX sustavom, u kojem svi uređaji komuniciraju preko zajedničke sabirnice i mogu se kasnije proširivati."
+    requirements:
+      - "Upravljanje rasvjetom po prostorijama i scenama"
+      - "Regulacija temperature po prostorijama"
+      - "Upravljanje žaluzinama, pojedinačno i centralno"
+      - "Mogućnost kasnijeg proširenja sustava"
+    approach: "Svaka prostorija ima svoj sobni regulator temperature i tipkala za rasvjetu i žaluzine. Aktori u razdjelniku upravljaju strujnim krugovima rasvjete, motorima žaluzina i ventilima grijanja. Scene poput odlaska od kuće ili noćnog načina rada jednim pritiskom gase rasvjetu, spuštaju žaluzine i snižavaju temperaturu."
+    scope:
+      - "Projekt KNX instalacije i razdjelnika"
+      - "Odabir KNX uređaja i specifikacija opreme"
+      - "Programiranje u ETS-u"
+      - "Puštanje u rad i primopredaja korisniku"
+  de:
+    title: "Villenautomation mit KNX"
+    summary: "Steuerung von Beleuchtung, Heizung und Jalousien in einer Villa über KNX, mit einfachen Szenen für den Alltag."
+    overview: "Die Eigentümer wünschten ein einheitliches System für Beleuchtung, Heizung und Jalousien statt einzelner Schalter und Regler in jedem Raum. Umgesetzt wurde es mit KNX: Alle Geräte kommunizieren über einen gemeinsamen Bus, und das System lässt sich später erweitern."
+    requirements:
+      - "Beleuchtungssteuerung nach Räumen und Szenen"
+      - "Einzelraum-Temperaturregelung"
+      - "Jalousiesteuerung einzeln und zentral"
+      - "Spätere Erweiterbarkeit"
+    approach: "Jeder Raum hat einen eigenen Raumtemperaturregler sowie Taster für Licht und Jalousien. Aktoren im Verteiler schalten die Lichtkreise, Jalousiemotoren und Heizungsventile. Szenen wie Abwesenheit oder Nachtbetrieb schalten mit einem Tastendruck das Licht aus, fahren die Jalousien herunter und senken die Temperatur."
+    scope:
+      - "Planung der KNX-Installation und des Verteilers"
+      - "Auswahl der KNX-Geräte und Stückliste"
+      - "Programmierung in ETS"
+      - "Inbetriebnahme und Übergabe"
+  en:
+    title: "Villa automation with KNX"
+    summary: "Control of lighting, heating and blinds in a family villa over KNX, with simple scenes for everyday use."
+    overview: "The owners wanted one system for lighting, heating and blinds instead of separate switches and controllers in every room. It was built with KNX: all devices communicate over a shared bus, and the system can be extended later."
+    requirements:
+      - "Lighting control by room and by scene"
+      - "Room-by-room temperature control"
+      - "Blind control, individual and central"
+      - "Room for later extension"
+    approach: "Every room has its own room temperature controller and push buttons for lights and blinds. Actuators in the distribution board switch the lighting circuits, blind motors and heating valves. Scenes such as away or night mode switch off the lights, lower the blinds and reduce the temperature with one press."
+    scope:
+      - "KNX installation and distribution board design"
+      - "KNX device selection and bill of materials"
+      - "Programming in ETS"
+      - "Commissioning and handover"

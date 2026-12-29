@@ -56,7 +56,7 @@ const services = m.relatedServices.map((s) => ({
 
   {m.cover && (
     <div class="wrap ar-cover">
-      <Image src={m.cover} alt={entry.data.coverAlt ?? ''} width={1200} loading="eager" />
+      <Image src={m.cover} alt={entry.data.coverAlt ?? ''} width={1200} loading="eager" format={m.cover.format === "svg" ? "svg" : undefined} />
     </div>
   )}
 

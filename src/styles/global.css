@@ -1237,3 +1237,5 @@ html.sch-lock{overflow:hidden}
 .ct-docs svg{width:26px;height:32px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;margin-top:2px}
 .ct-docs p{margin:0;color:var(--muted)}
 .ct-docs a{color:var(--gold);font-weight:600;word-break:break-all}
+.pd-cover{margin-bottom:56px}
+.pd-cover img{display:block;width:100%;max-width:960px;height:auto;margin:0 auto}

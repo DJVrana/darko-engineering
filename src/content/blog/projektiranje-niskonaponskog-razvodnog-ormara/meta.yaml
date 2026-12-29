@@ -1,0 +1,7 @@
+# Sample article for review (draft): visible only in the preview build, never in production.
+draft: true
+category: eplan
+published: 2026-12-22
+author: darko
+cover: ./cover.svg
+relatedServices: [pwr, eplan]

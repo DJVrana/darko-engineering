@@ -1,0 +1,57 @@
+# Sample project for review (draft): visible only in the preview build, never in production.
+# Controller family to confirm (brief said "PXT"; written as Siemens Desigo PXC).
+draft: true
+category: bms
+order: 20
+technologies: [Siemens Desigo PXC]
+cover: projects/klima-komora-desigo-pxc/cover.svg
+specs:
+  controlSystem: Siemens Desigo PXC
+relatedServices: [bms, eplan]
+
+text:
+  hr:
+    title: "Upravljanje klima-komorom regulatorom Desigo PXC"
+    summary: "Projektiranje i konfiguracija upravljačkog sustava klima-komore: automatski rad ventilatora, regulacija temperature i nadzor radnih parametara."
+    overview: "Klima-komora za pripremu zraka trebala je upravljački sustav koji samostalno vodi rad prema zadanim uvjetima. Sustav je izveden s regulatorom Siemens Desigo PXC, koji upravlja ventilatorima, grijačem i hladnjakom te nadzire sve važne radne parametre."
+    requirements:
+      - "Automatsko pokretanje i zaustavljanje dobavnog i odsisnog ventilatora"
+      - "Regulacija temperature dobavnog zraka"
+      - "Upravljanje grijačem i hladnjakom te zaklopkama vanjskog zraka"
+      - "Nadzor filtra, ventilatora i alarma"
+    approach: "Regulator prati temperaturu dobavnog zraka i prema zadanoj vrijednosti upravlja ventilima grijača i hladnjaka. Ventilatori se pokreću redoslijedom koji štiti komoru: najprije se otvaraju zaklopke, zatim se pokreće ventilator. Diferencijalni tlak na filtru i stanje ventilatora javljaju se kao alarmi, a radni parametri dostupni su za nadzor."
+    scope:
+      - "Funkcionalni opis i lista ulaza i izlaza"
+      - "Elektrotehnička shema upravljačkog ormara"
+      - "Konfiguracija regulatora Desigo PXC"
+      - "Ispitivanje i puštanje u rad"
+  de:
+    title: "Steuerung eines Lüftungsgeräts mit Desigo PXC"
+    summary: "Planung und Konfiguration der Steuerung eines Lüftungsgeräts: automatischer Ventilatorbetrieb, Temperaturregelung und Überwachung der Betriebsparameter."
+    overview: "Ein Lüftungsgerät zur Luftaufbereitung benötigte eine Steuerung, die den Betrieb selbständig nach vorgegebenen Bedingungen führt. Umgesetzt wurde sie mit einem Siemens Desigo PXC, der Ventilatoren, Heiz- und Kühlregister steuert und alle wichtigen Betriebsparameter überwacht."
+    requirements:
+      - "Automatisches Starten und Stoppen von Zu- und Abluftventilator"
+      - "Regelung der Zulufttemperatur"
+      - "Ansteuerung von Heiz- und Kühlregister sowie Außenluftklappen"
+      - "Überwachung von Filter, Ventilatoren und Alarmen"
+    approach: "Der Regler erfasst die Zulufttemperatur und steuert nach dem Sollwert die Ventile von Heiz- und Kühlregister. Die Ventilatoren starten in einer schützenden Reihenfolge: zuerst öffnen die Klappen, dann läuft der Ventilator an. Filterdifferenzdruck und Ventilatorstatus werden als Alarme gemeldet, die Betriebsparameter stehen zur Überwachung bereit."
+    scope:
+      - "Funktionsbeschreibung und E/A-Liste"
+      - "Schaltplan des Steuerschranks"
+      - "Konfiguration des Desigo PXC"
+      - "Prüfung und Inbetriebnahme"
+  en:
+    title: "Air handling unit control with Desigo PXC"
+    summary: "Design and configuration of an air handling unit control system: automatic fan operation, temperature control and monitoring of operating parameters."
+    overview: "An air handling unit needed a control system that runs it on its own according to set conditions. It was built with a Siemens Desigo PXC controller, which controls the fans, heating and cooling coils and monitors all important operating parameters."
+    requirements:
+      - "Automatic start and stop of supply and extract fans"
+      - "Supply air temperature control"
+      - "Control of heating and cooling coils and outdoor air dampers"
+      - "Monitoring of filter, fans and alarms"
+    approach: "The controller measures the supply air temperature and drives the heating and cooling valves to the setpoint. Fans start in a protective sequence: dampers open first, then the fan starts. Filter differential pressure and fan status are reported as alarms, and operating parameters are available for monitoring."
+    scope:
+      - "Functional description and I/O list"
+      - "Control cabinet schematic"
+      - "Configuration of the Desigo PXC"
+      - "Testing and commissioning"

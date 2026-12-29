@@ -18,7 +18,7 @@ const search = [txt.data.title, txt.data.description, catLabel, ...txt.data.keyw
   <a class="pcard-link" href={url} aria-label={`${t(lang, 'bl.read')}: ${txt.data.title}`}></a>
   <div class="pcard-img">
     {m.cover
-      ? <Image src={m.cover} alt="" width={720} height={450} />
+      ? <Image src={m.cover} alt="" width={720} height={450} format={m.cover.format === "svg" ? "svg" : undefined} />
       : <div class="pcard-ph acard-ph" aria-hidden="true"><span class="docno">{no}</span><span>{catLabel}</span></div>}
     <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
     {m.example && <span class="dev-badge">{t(lang, 'bl.dev.badge')}</span>}
