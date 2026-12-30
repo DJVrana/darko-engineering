@@ -752,5 +752,11 @@
   "home.bl.title": "Neueste Beiträge",
   "home.bl.intro": "Fachbeiträge zu Planung, Automatisierung und Dokumentation.",
   "home.bl.all": "Alle Beiträge",
-  "sp.projects": "Projekte aus diesem Bereich"
+  "sp.projects": "Projekte aus diesem Bereich",
+  "sp.ph.title": "Aus der Praxis",
+  "sp.ph.intro": "Schaltschränke und Geräte aus realen Projekten. Zum Vergrößern auf das Foto klicken.",
+  "sp.ph.open": "Foto vergrößern",
+  "sp.ph.prev": "Vorheriges Foto",
+  "sp.ph.next": "Nächstes Foto",
+  "sp.ph.go": "Foto {n} von {t}"
 }

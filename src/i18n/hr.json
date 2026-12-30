@@ -748,5 +748,11 @@
   "home.bl.title": "Najnoviji članci",
   "home.bl.intro": "Stručni članci o projektiranju, automatizaciji i dokumentaciji.",
   "home.bl.all": "Svi članci",
-  "sp.projects": "Projekti iz ovog područja"
+  "sp.projects": "Projekti iz ovog područja",
+  "sp.ph.title": "Iz prakse",
+  "sp.ph.intro": "Ormari i oprema iz stvarnih projekata. Klikni na fotografiju za veći prikaz.",
+  "sp.ph.open": "Povećaj fotografiju",
+  "sp.ph.prev": "Prethodna fotografija",
+  "sp.ph.next": "Sljedeća fotografija",
+  "sp.ph.go": "Fotografija {n} od {t}"
 }

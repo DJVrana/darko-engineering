@@ -748,5 +748,11 @@
   "home.bl.title": "Latest articles",
   "home.bl.intro": "Technical articles on design, automation and documentation.",
   "home.bl.all": "All articles",
-  "sp.projects": "Projects in this area"
+  "sp.projects": "Projects in this area",
+  "sp.ph.title": "From practice",
+  "sp.ph.intro": "Cabinets and equipment from real projects. Click a photo to enlarge it.",
+  "sp.ph.open": "Enlarge photo",
+  "sp.ph.prev": "Previous photo",
+  "sp.ph.next": "Next photo",
+  "sp.ph.go": "Photo {n} of {t}"
 }

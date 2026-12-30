@@ -13,6 +13,8 @@ import AtsDiagram from '../components/AtsDiagram.astro';
 import PfcDiagram from '../components/PfcDiagram.astro';
 import SchemeSheet from '../components/SchemeSheet.astro';
 import { schemes } from '../data/schemes';
+import { photos } from '../data/photos';
+import PhotoSlides from '../components/PhotoSlides.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../data/projects';
 import FbdDiagram from '../components/FbdDiagram.astro';
@@ -66,6 +68,18 @@ const areaProjects = (await getProjects(lang))
           <ProgChips lang={lang} />
         </div>
       )}
+    </div>
+  </section>
+)}
+
+{photos[k] && (
+  <section class="sd-photos-sec" aria-labelledby="h-ph">
+    <div class="wrap sd-photos">
+      <div class="sd-photos-txt">
+        <h2 id="h-ph" class="sd-h2">{t(lang, 'sp.ph.title')}</h2>
+        <p class="intro">{t(lang, 'sp.ph.intro')}</p>
+      </div>
+      <PhotoSlides lang={lang} items={photos[k]!} />
     </div>
   </section>
 )}
