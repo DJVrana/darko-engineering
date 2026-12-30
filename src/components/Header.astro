@@ -9,7 +9,7 @@ const { lang, page, switchLinks } = Astro.props;
 const items = navOrder.map((key) => ({ key, label: t(lang, `nav.${key}`), url: href(key, lang, lang) }));
 const contactUrl = href('contact', lang, lang);
 ---
-<header>
+<header class="site-head">
   <div class="wrap bar">
     <a class="brand" href={href('home', lang, lang)}>
       <Logo />

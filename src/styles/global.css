@@ -15,7 +15,7 @@ main:focus{outline:none}
 button,a.btn,.lang a{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:20;background:rgba(14,23,38,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+header.site-head{position:sticky;top:0;z-index:20;background:rgba(14,23,38,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .bar{display:flex;align-items:center;gap:28px;height:76px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
 .brand svg{width:40px;height:40px;flex:none}
@@ -618,6 +618,7 @@ section.tight{padding-top:0}
 
 .ar-head .lead{max-width:40em}
 .ar-head h1{max-width:20em}
+.ar-side{position:sticky;top:104px}
 .ar-cover{max-width:1000px}
 .ar-head h1{font-size:clamp(34px,4.2vw,54px);margin-top:12px}
 .ar-meta{display:flex;flex-wrap:wrap;gap:12px 36px;margin:30px 0 0}
@@ -626,7 +627,7 @@ section.tight{padding-top:0}
 .ar-cover{margin-top:40px}
 .ar-cover img{width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;display:block}
 .ar-body{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:48px;align-items:start;padding-top:72px;padding-bottom:40px}
-.ar-toc{font-size:14.5px}
+.ar-toc{position:sticky;top:104px;font-size:14.5px}
 .ar-toc summary{cursor:pointer;color:var(--muted);font-size:13.5px;list-style:none;margin-bottom:12px}
 .ar-toc summary::-webkit-details-marker{display:none}
 .ar-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
