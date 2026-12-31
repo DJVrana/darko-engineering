@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
-html{scrollbar-color:var(--gold) #0B1322;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.6 "IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif}
+html{overflow-x:clip;scrollbar-color:var(--gold) #0B1322;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;background:var(--ink);color:var(--paper);font:400 17px/1.6 "IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif}
 h1,h2,h3{font-family:Archivo,"Archivo Fallback",sans-serif;font-stretch:112%;line-height:1.05;margin:0;letter-spacing:-.01em}
 p{margin:0}
 a{color:inherit}
@@ -48,10 +48,11 @@ nav.main a[aria-current="page"]::after{transform:scaleX(1)}
 .menu-btn span:last-child{transform:translateY(4px)}
 .menu-btn[aria-expanded="true"] span:first-child{transform:rotate(45deg)}
 .menu-btn[aria-expanded="true"] span:last-child{transform:rotate(-45deg)}
-.mnav{position:fixed;inset:76px 0 0;z-index:19;background:var(--ink);padding:28px 0 calc(32px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;
+.mnav{position:fixed;inset:76px 0 0;z-index:19;background:var(--ink);padding:28px 0 calc(32px + env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out),visibility 0s linear 220ms}
 .mnav.open{opacity:1;visibility:visible;transform:none;transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out),visibility 0s}
 .mnav ul{list-style:none;margin:0;padding:0}
+.mnav a{overflow-wrap:anywhere;hyphens:auto}
 .mnav li{border-bottom:1px solid var(--rule);opacity:0;transform:translateY(6px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out)}
 .mnav.open li{opacity:1;transform:none}
 .mnav.open li:nth-child(2){transition-delay:30ms}.mnav.open li:nth-child(3){transition-delay:55ms}
@@ -1141,7 +1142,7 @@ main{position:relative}
 
 /* Automation scene above the three automation cards on Services */
 .auto-scene{margin:0 0 28px}
-.auto-scene svg{display:block;width:100%;height:auto;overflow:visible}
+.auto-scene svg{display:block;width:100%;height:auto;overflow:hidden}
 .auto-scene .as-st,.auto-scene .as-fan,.auto-scene .as-roll,.auto-scene .as-blind{fill:none;stroke:#45597A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .auto-scene .as-lbl{fill:var(--muted);font:500 12px "IBM Plex Mono",monospace}
 .auto-scene .as-m,.auto-scene .as-t{fill:var(--muted);font:600 14px "IBM Plex Mono",monospace}
